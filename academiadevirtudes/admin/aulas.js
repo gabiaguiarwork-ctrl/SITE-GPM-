@@ -85,7 +85,7 @@
       var nAnexos = ADM.estado.anexos.filter(function (x) { return x.conteudo_id === a.id; }).length;
       var provedor = a.tipo === 'video' && a.provedor && a.provedor !== 'youtube' ? (a.provedor === 'vimeo' ? 'Vimeo' : 'Panda') : '';
       var quando = st.id === 'publicada' ? 'publicada em ' + C.data(a.publicado_em || a.criado_em) : st.id === 'rascunho' ? 'criada em ' + C.data(a.criado_em) : '';
-      var meta = [C.metaAula(a) + (provedor ? ' (' + provedor + ')' : ''), t ? 'Trilha: ' + t.titulo : 'Sem trilha', quando,
+      var meta = [C.metaAula(a) + (provedor ? ' (' + provedor + ')' : ''), t ? 'Trilha: ' + t.titulo : '', quando,
         nAnexos ? nAnexos + ' PDF' + (nAnexos === 1 ? '' : 's') + ' de apoio' : ''].filter(Boolean).join(' · ');
       var li = h('li', { class: 'ac-linha-admin ac-linha-aula', draggable: termo ? null : 'true', 'data-id': a.id },
         termo ? null : h('span', { class: 'ac-alca', 'aria-hidden': 'true', title: 'Arraste para mudar a ordem' }, '⠿'),
@@ -94,6 +94,7 @@
           h('strong', null, a.titulo),
           a.destaque ? h('span', { class: 'ac-selo ac-selo--mini' }, 'Destaque') : null, h('br'),
           h('span', { class: 'ac-selo ac-selo--mini ac-situacao--' + st.id }, st.texto), ' ',
+          t ? null : h('span', { class: 'ac-selo ac-selo--mini ac-selo--alerta' }, 'Sem trilha · rascunho'), t ? null : ' ',
           h('span', { class: 'ac-meta' }, meta)),
         h('div', { class: 'ac-acoes-linha' },
           termo ? null : botao('↑', function () { trocar(i, i - 1).catch(ADM.falha); }, '', 'Subir ' + a.titulo),
@@ -154,6 +155,11 @@
 
   /* ---------- Publicar, duplicar, excluir ---------- */
   function publicar(a, b) {
+    if (!a.publicado && !a.modulo_id) {
+      ADM.msg('Escolha uma trilha para publicar esta aula.', 'erro');
+      editar(a);
+      return;
+    }
     AC.ocupado(b, true, 'Salvando…');
     sb().from('conteudos').update({ publicado: !a.publicado }).eq('id', a.id).then(ok)
       .then(function () {
@@ -225,12 +231,21 @@
     var p = pubAtual();
     $('#campo-agendar').hidden = p !== 'agendar';
     $('#btn-aula').textContent = { agora: 'Publicar aula', rascunho: 'Salvar rascunho', agendar: 'Agendar aula' }[p];
+    atualizarBloqueio();
+  }
+  // Publicar ou agendar só com trilha (rascunho pode ficar sem). A regra também está no banco.
+  function semTrilha() { return !$('#au-trilha').value; }
+  function atualizarBloqueio() {
+    var bloquear = pubAtual() !== 'rascunho' && semTrilha();
+    $('#btn-aula').disabled = bloquear;
+    $('#au-bloqueio').hidden = !bloquear;
+    if (!bloquear) AC.erroCampo($('#au-trilha'), '');
   }
   function preencherTrilhas() {
     var s = $('#au-trilha');
     var atual = s.value;
     AC.limpar(s);
-    s.appendChild(h('option', { value: '' }, 'Sem trilha'));
+    s.appendChild(h('option', { value: '' }, 'Escolha a trilha…'));
     ADM.estado.modulos.forEach(function (m) { s.appendChild(h('option', { value: m.id }, m.titulo)); });
     s.appendChild(h('option', { value: NOVA }, '+ Nova trilha…'));
     if (atual && AC.$$('option', s).some(function (o) { return o.value === atual; })) s.value = atual;
@@ -432,6 +447,7 @@
     var temPdf = !!form.pdf || !!(atual && atual.tipo === 'pdf' && atual.arquivo_path);
     if (tipo === 'pdf' && !temPdf) { erroArquivo('erro-au-pdf', 'Arraste ou escolha o arquivo PDF.'); if (!primeiro) primeiro = $('#au-pdf'); }
     var trilhaSel = $('#au-trilha').value;
+    erro($('#au-trilha'), pub !== 'rascunho' && !trilhaSel ? 'Escolha uma trilha para publicar esta aula.' : '');
     erro(novaTrilha, trilhaSel === NOVA && !novaTrilha.value.trim() ? 'Informe o nome da nova trilha.' : '');
     var liberado = null;
     if (pub === 'agendar') {
@@ -617,7 +633,35 @@
     }).catch(ADM.falha).then(function () { AC.ocupado(btn, false); });
   }
   function excluirTrilha(m, b, n) {
-    if (!ADM.confirmar('Excluir a trilha "' + m.titulo + '"?' + (n ? ' As ' + n + ' aula(s) dela continuam existindo, sem trilha.' : ''))) return;
+    if (n) { moverAntesDeExcluir(m, b, n); return; }
+    if (!ADM.confirmar('Excluir a trilha "' + m.titulo + '"?')) return;
+    apagarTrilha(m, b);
+  }
+  // Trilha com aulas: escolha para onde elas vão (nenhuma aula fica sem trilha) ou cancele.
+  function moverAntesDeExcluir(m, b, n) {
+    var outras = ADM.estado.modulos.filter(function (x) { return x.id !== m.id; });
+    if (!outras.length) {
+      ADM.msg('A trilha "' + m.titulo + '" tem ' + n + ' aula' + (n === 1 ? '' : 's') + '. Crie outra trilha para receber as aulas antes de excluir esta.', 'erro');
+      return;
+    }
+    var dlg = $('#dlg-mover'), sel = AC.limpar($('#dlg-mover-destino'));
+    outras.forEach(function (x) { sel.appendChild(h('option', { value: x.id }, x.titulo)); });
+    $('#dlg-mover-texto').textContent = 'A trilha "' + m.titulo + '" tem ' + n + ' aula' + (n === 1 ? '' : 's') + '. Toda aula precisa de uma trilha: escolha para onde ' + (n === 1 ? 'ela vai' : 'elas vão') + '.';
+    dlg.returnValue = '';
+    dlg.onclose = null;
+    dlg.addEventListener('close', function fechar() {
+      dlg.removeEventListener('close', fechar);
+      if (dlg.returnValue !== 'mover') return;
+      var destino = sel.value;
+      AC.ocupado(b, true, 'Movendo…');
+      sb().from('conteudos').update({ modulo_id: destino }).eq('modulo_id', m.id).then(ok)
+        .then(function () { apagarTrilha(m, b); })
+        .catch(function (e) { AC.ocupado(b, false); ADM.falha(e); });
+    });
+    dlg.showModal();
+    sel.focus();
+  }
+  function apagarTrilha(m, b) {
     AC.ocupado(b, true, 'Excluindo…');
     sb().from('modulos').delete().eq('id', m.id).then(ok)
       .then(function () { return ADM.removerArquivo('capas', m.capa_path); })
@@ -636,6 +680,7 @@
       $('#au-youtube').addEventListener('input', function () { clearTimeout(esperaPrevia); esperaPrevia = setTimeout(previaYoutube, 300); });
       $('#au-youtube').addEventListener('change', previaYoutube);
       $('#au-trilha').addEventListener('change', function () {
+        atualizarBloqueio();
         var nova = this.value === NOVA;
         $('#campo-nova-trilha').hidden = !nova;
         if (nova) $('#au-trilha-nova').focus();

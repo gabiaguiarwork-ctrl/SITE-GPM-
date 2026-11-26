@@ -19,7 +19,7 @@
     var org = C.organizar(r[0], r[1], r[2]);
     AC.limpar(alvo);
     if (!org.trilhas.length) {
-      alvo.appendChild(C.vazio(org.aulas.length ? 'As aulas ainda não estão organizadas em trilhas. Veja todas na página inicial.' : 'As primeiras trilhas serão publicadas em breve.'));
+      alvo.appendChild(C.vazio('As primeiras trilhas serão publicadas em breve.'));
       return;
     }
     var grade = h('ul', { class: 'ac-grade' });
@@ -37,10 +37,6 @@
           C.barrinha(x.pct, 'Progresso em ' + t.titulo)))));
     });
     alvo.appendChild(grade);
-    if (org.soltas.length) {
-      alvo.appendChild(h('p', { class: 'ac-sub ac-trilhas-soltas' }, 'Há também aulas avulsas, fora das trilhas: ',
-        h('a', { href: CFG.rotas.aluno + '#trilha-outras' }, 'ver em Outras aulas'), '.'));
-    }
     C.ajustarBarras(alvo);
   }).catch(function (err) { C.erro(alvo, err); });
 })();

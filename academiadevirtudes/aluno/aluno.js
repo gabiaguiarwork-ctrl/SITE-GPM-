@@ -7,7 +7,6 @@
   3. Chips de trilha (filtram a página) e busca por título (aulas e PDFs).
   4. Uma seção por trilha, na ordem do painel: rótulo, nome, descrição, progresso,
      "Ver trilha completa →" e a fileira de cartões (começando na próxima aula não concluída).
-  5. "Outras aulas" (sem trilha), só se existir alguma.
   6. "Onde você está crescendo" e "Seu aproveitamento".
   O campo "Destaque" do painel não controla mais o banner: vira o selo "Em destaque" no cartão.
 */
@@ -62,7 +61,6 @@
     }
     chips();
     org.trilhas.forEach(function (x) { alvo.appendChild(secaoTrilha(x)); });
-    if (org.soltas.length) alvo.appendChild(secaoOutras(org.soltas));
     alvo.appendChild(lado());
     C.ajustarBarras(alvo);
   }
@@ -100,7 +98,6 @@
   function chips() {
     var caixa = AC.limpar($('#chips'));
     var opcoes = [{ id: 'todas', nome: 'Todas' }].concat(estado.org.trilhas.map(function (x) { return { id: x.trilha.id, nome: x.trilha.titulo }; }));
-    if (estado.org.soltas.length && estado.org.trilhas.length) opcoes.push({ id: 'outras', nome: 'Outras aulas' });
     if (opcoes.length < 3) { caixa.hidden = true; return; } // só uma trilha: o chip não ajuda
     opcoes.forEach(function (o) {
       var b = h('button', { type: 'button', class: 'ac-chip', 'aria-pressed': o.id === estado.filtro ? 'true' : 'false', 'data-filtro': o.id }, o.nome);
@@ -143,15 +140,6 @@
           h('span', null, conta),
           C.barrinha(x.pct, 'Progresso em ' + t.titulo),
           h('a', { class: 'ac-link-seta', href: C.linkTrilha(t) }, 'Ver trilha completa →'))),
-      fila);
-  }
-  function secaoOutras(aulas) {
-    var fila = h('ul', { class: 'ac-fila', 'aria-labelledby': 'trilha-titulo-outras' });
-    aulas.forEach(function (a) { fila.appendChild(h('li', null, C.cardAula(a, { progresso: prog(a), rotulo: a.tipo === 'pdf' ? 'Material' : 'Aula' }))); });
-    return h('section', { class: 'ac-trilha', id: 'trilha-outras', 'data-trilha': 'outras', 'aria-labelledby': 'trilha-titulo-outras' },
-      h('div', { class: 'ac-trilha__topo' },
-        h('div', null, h('h2', { class: 'ac-trilha__titulo', id: 'trilha-titulo-outras' }, 'Outras aulas'),
-          h('p', { class: 'ac-trilha__descricao' }, 'Aulas e materiais avulsos, fora das trilhas.'))),
       fila);
   }
 

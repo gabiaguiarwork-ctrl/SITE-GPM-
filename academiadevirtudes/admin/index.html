@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#FAF6EE">
 <title>Painel · Área do Aluno · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
-<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=13">
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=14">
 <script src="/academiadevirtudes/_app/config.js?v=5" defer></script>
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
-<script src="/academiadevirtudes/_app/auth.js?v=5" defer></script>
+<script src="/academiadevirtudes/_app/auth.js?v=6" defer></script>
 <script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
-<script src="/academiadevirtudes/_app/conteudo.js?v=7" defer></script>
+<script src="/academiadevirtudes/_app/conteudo.js?v=8" defer></script>
 <script src="/academiadevirtudes/_app/campos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/admin.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/alunos.js?v=2" defer></script>
-<script src="/academiadevirtudes/admin/aulas.js?v=1" defer></script>
+<script src="/academiadevirtudes/admin/aulas.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/avisos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
@@ -195,8 +195,10 @@
 
       <div class="ac-grade-2">
         <div class="ac-campo">
-          <label for="au-trilha">5. Trilha (opcional)</label>
-          <select class="ac-select" id="au-trilha"></select>
+          <label for="au-trilha">5. Trilha</label>
+          <select class="ac-select" id="au-trilha" aria-describedby="au-trilha-aviso erro-au-trilha"></select>
+          <p class="ac-ajuda" id="au-trilha-aviso">Toda aula publicada pertence a uma trilha. Sem trilha, dá para salvar só como rascunho.</p>
+          <p class="ac-erro-campo" id="erro-au-trilha" hidden></p>
         </div>
         <div class="ac-campo" id="campo-nova-trilha" hidden>
           <label for="au-trilha-nova">Nome da nova trilha</label>
@@ -241,6 +243,7 @@
 
       <div class="ac-linha-acoes">
         <button class="ac-btn" type="submit" id="btn-aula">Publicar aula</button>
+        <p class="ac-ajuda ac-ajuda--destaque" id="au-bloqueio" role="status" hidden>Escolha uma trilha para publicar esta aula.</p>
         <button class="ac-btn ac-btn--contorno" type="button" data-fechar="form-aula">Cancelar</button>
       </div>
     </form>
@@ -265,6 +268,17 @@
       </div>
     </form>
     <ul class="ac-lista ac-lista--admin" id="lista-trilhas" aria-live="polite"></ul>
+    <dialog class="ac-dialogo" id="dlg-mover" aria-labelledby="dlg-mover-titulo">
+      <form method="dialog" id="form-mover">
+        <h2 id="dlg-mover-titulo">Mover as aulas antes de excluir</h2>
+        <p class="ac-sub" id="dlg-mover-texto"></p>
+        <div class="ac-campo"><label for="dlg-mover-destino">Mover as aulas para</label><select class="ac-select" id="dlg-mover-destino"></select></div>
+        <div class="ac-linha-acoes">
+          <button class="ac-btn ac-btn--perigo" type="submit" id="dlg-mover-ok" value="mover">Mover as aulas e excluir a trilha</button>
+          <button class="ac-btn ac-btn--contorno" type="submit" value="cancelar">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
   </section>
 
   <!-- ===================== Avisos ===================== -->

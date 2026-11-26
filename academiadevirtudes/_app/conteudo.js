@@ -289,9 +289,10 @@
       x.proxima = i2 >= 0 ? x.aulas[i2] : null;
       x.indiceProxima = i2;
     });
-    var ids = C.porId(lista.map(function (x) { return x.trilha; }));
-    var soltas = visiveis.filter(function (a) { return !a.modulo_id || !ids[a.modulo_id]; });
-    return { trilhas: lista, soltas: soltas, aulas: visiveis };
+    // Toda aula publicada tem trilha (0012): aula sem trilha não aparece para o aluno.
+    var aulas = [];
+    lista.forEach(function (x) { aulas = aulas.concat(x.aulas); });
+    return { trilhas: lista, aulas: aulas };
   };
   C.rotuloTrilha = function (x) { return 'Trilha ' + x.numero; };
   C.linkTrilha = function (t) { return CFG.rotas.trilha + '?id=' + encodeURIComponent(t.id); };

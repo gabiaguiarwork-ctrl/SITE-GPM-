@@ -48,6 +48,19 @@
     // No login, e-mail não confirmado tem a mesma mensagem de senha errada (não revela que a conta existe).
     if (codigo === 'email_not_confirmed') return contexto === 'login' ? 'E-mail ou senha incorretos.' : 'Seu e-mail ainda não foi confirmado. Abra o link que enviamos ou peça um novo.';
     if (codigo === 'email_address_invalid' || codigo === 'email_address_not_authorized') return 'Informe um e-mail válido.';
+    // Regras do banco (0012): mensagens próprias
+    var regras = {
+      trilha_com_aulas_publicadas: 'Esta trilha tem aulas publicadas. Mova as aulas para outra trilha antes de excluir.',
+      limite_comentarios: 'Você publicou vários comentários em pouco tempo. Aguarde alguns minutos e tente de novo.',
+      prazo_edicao: 'O prazo para editar (15 minutos) já passou. Você ainda pode apagar o comentário.',
+      denuncia_repetida: 'Você já denunciou este comentário. A equipe vai analisar.',
+      denuncia_propria: 'Você não pode denunciar o próprio comentário.',
+      texto_invalido: 'Escreva de 1 a 2.000 caracteres.',
+      resposta_invalida: 'Não foi possível responder a este comentário. Atualize a conversa e tente de novo.',
+      sem_acesso: 'Você não tem acesso a esta conversa agora.'
+    };
+    if (regras[e.message]) return regras[e.message];
+    if (msg.indexOf('conteudos_publicada_com_trilha') >= 0) return 'Escolha uma trilha para publicar esta aula.';
     if (codigo === '23514') return 'Algum dado está fora do formato aceito. Confira os campos e tente de novo.';
     if (codigo === 'over_request_rate_limit' || codigo === 'over_email_send_rate_limit' || status === 429) return 'Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente de novo.';
     if (codigo === 'weak_password' || e.name === 'AuthWeakPasswordError') {
