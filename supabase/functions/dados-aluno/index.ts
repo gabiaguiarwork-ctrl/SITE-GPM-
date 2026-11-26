@@ -1,7 +1,8 @@
 // dados-aluno · LGPD: exportar ou excluir os dados de um aluno, a pedido dele.
 // Corpo: { id, acao: 'exportar' | 'excluir', confirmacao?: string }
 // - exportar: devolve um JSON com perfil, conta, progresso e registros de auditoria sobre a pessoa.
-// - excluir: apaga a conta (perfil e progresso vão junto, em cascata). Exige confirmacao = e-mail do aluno.
+// - excluir: apaga a conta (perfil e progresso vão junto, em cascata; os comentários da pessoa saem pelo
+//   gatilho da 0012 e os que têm respostas viram "Comentário removido", sem texto nem autor). Exige confirmacao = e-mail do aluno.
 //   Admins precisam voltar a "aluno" antes. Os registros de auditoria ficam (prestação de contas),
 //   mas sem o e-mail.
 import { auditar, erro, iniciar, resposta, servidor, texto, uuid } from '../_shared/comum.ts';
@@ -24,6 +25,10 @@ Deno.serve(async (req) => {
       const { data: progresso } = await sb.from('progresso')
         .select('concluido, posicao_seg, atualizado_em, conteudos(titulo, modulos(titulo))').eq('aluno_id', id);
       const { data: registros } = await sb.from('auditoria').select('quando, acao, detalhes').eq('alvo', id).order('quando');
+      // Conversa das aulas (0012): os comentários e as denúncias feitos pela pessoa
+      const { data: comentarios } = await sb.from('comentarios')
+        .select('criado_em, editado_em, texto, autor_nome, pai_id, oculto, conteudos(titulo)').eq('autor_id', id).order('criado_em');
+      const { data: denuncias } = await sb.from('comentario_denuncias').select('criado_em, motivo, comentario_id').eq('autor_id', id).order('criado_em');
       await auditar(sb, admin.id, 'exportar_dados_aluno', id, {});
       return resposta(req, 200, {
         ok: true,
@@ -35,6 +40,8 @@ Deno.serve(async (req) => {
           ultimo_login: conta.user.last_sign_in_at, verificacao_duas_etapas: (conta.user.factors ?? []).some((f) => f.status === 'verified'),
         } : null,
         progresso: progresso ?? [],
+        comentarios: comentarios ?? [],
+        denuncias_feitas: denuncias ?? [],
         registros: registros ?? [],
       });
     }

@@ -8,19 +8,20 @@
 <meta name="theme-color" content="#FAF6EE">
 <title>Painel · Área do Aluno · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
-<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=16">
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=17">
 <script src="/academiadevirtudes/_app/config.js?v=5" defer></script>
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
 <script src="/academiadevirtudes/_app/auth.js?v=6" defer></script>
 <script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
-<script src="/academiadevirtudes/_app/conteudo.js?v=10" defer></script>
+<script src="/academiadevirtudes/_app/conteudo.js?v=11" defer></script>
 <script src="/academiadevirtudes/_app/campos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/admin.js?v=6" defer></script>
 <script src="/academiadevirtudes/admin/alunos.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/aulas.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/avisos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
+<script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/iniciar.js?v=1" defer></script>
 </head>
@@ -49,6 +50,7 @@
     <button class="ac-aba" role="tab" type="button" id="aba-trilhas" aria-controls="painel-trilhas" aria-selected="false" tabindex="-1">Trilhas</button>
     <button class="ac-aba" role="tab" type="button" id="aba-avisos" aria-controls="painel-avisos" aria-selected="false" tabindex="-1">Avisos</button>
     <button class="ac-aba" role="tab" type="button" id="aba-relatorios" aria-controls="painel-relatorios" aria-selected="false" tabindex="-1">Relatórios</button>
+    <button class="ac-aba" role="tab" type="button" id="aba-comentarios" aria-controls="painel-comentarios" aria-selected="false" tabindex="-1">Comentários</button>
     <button class="ac-aba" role="tab" type="button" id="aba-inscricoes" aria-controls="painel-inscricoes" aria-selected="false" tabindex="-1">Inscrições</button>
   </div>
   <p class="ac-msg" id="msg-admin" role="status" aria-live="polite" hidden></p>
@@ -324,6 +326,19 @@
       </div>
     </form>
     <ul class="ac-lista ac-lista--admin" id="lista-avisos" aria-live="polite"></ul>
+  </section>
+
+  <!-- ===================== Comentários (moderação) ===================== -->
+  <section class="ac-painel" id="painel-comentarios" role="tabpanel" aria-labelledby="aba-comentarios" hidden>
+    <p class="ac-sub">A conversa das aulas é publicada na hora. Aqui a equipe acompanha, responde como Equipe GPM e modera. Denunciados aparecem primeiro. Tudo fica na auditoria.</p>
+    <div class="ac-barra-ferramentas">
+      <div class="ac-campo"><label for="co-trilha">Trilha</label><select class="ac-select" id="co-trilha"></select></div>
+      <div class="ac-campo"><label for="co-aula">Aula</label><select class="ac-select" id="co-aula"></select></div>
+      <label class="ac-check co-filtro-denuncia" for="co-so-denunciados"><input type="checkbox" id="co-so-denunciados"><span>Só denunciados</span></label>
+      <div class="ac-linha-acoes ac-linha-acoes--compacta"><button class="ac-btn ac-btn--contorno" type="button" id="co-atualizar">Atualizar</button></div>
+    </div>
+    <p class="ac-meta" id="co-resumo" aria-live="polite"></p>
+    <ul class="ac-lista ac-lista--admin" id="co-lista" aria-live="polite"></ul>
   </section>
 
   <!-- ===================== Inscrições (encontros) ===================== -->

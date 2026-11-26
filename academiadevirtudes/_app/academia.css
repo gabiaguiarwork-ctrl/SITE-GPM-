@@ -945,3 +945,47 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
 .ac-docs-admin { gap: 10px; }
 .ac-doc-admin { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--paper); }
 .ac-doc-admin .ac-campo { margin-bottom: 8px; }
+
+/* =====================================================================
+   Conversa da aula (0012)
+   ===================================================================== */
+.ac-conversa { margin: 26px 0 30px; padding: 20px 18px; border: 1px solid var(--linha); border-radius: 16px; background: var(--sup); box-shadow: var(--sombra); }
+@media (min-width: 640px) { .ac-conversa { padding: 24px 26px; } }
+.ac-conversa__topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.ac-conversa__titulo { display: inline; font-size: 26px; }
+.ac-conversa__contagem { font-size: 14px; color: var(--texto-2); font-variant-numeric: lining-nums; }
+.ac-select--mini { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+.ac-conversa__form { display: grid; gap: 8px; margin-bottom: 14px; }
+.ac-conversa__form--inline { margin: 10px 0 4px; }
+.ac-conversa__campo { min-height: 90px; }
+.ac-conversa__aviso { margin: 0; }
+.ac-conversa__form-acoes { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.ac-conversa__conta { margin-right: auto; font-size: 13px; color: var(--texto-3); font-variant-numeric: tabular-nums; }
+.ac-conversa__novos { margin: 0 0 12px; }
+.ac-conversa__vazio { margin: 6px 0; color: var(--texto-2); font-style: italic; }
+.ac-conversa__lista, .ac-conversa__respostas { list-style: none; margin: 0; padding: 0; }
+.ac-conversa__respostas { margin: 10px 0 0 18px; padding-left: 14px; border-left: 2px solid var(--linha); display: grid; gap: 10px; }
+.ac-comentario { padding: 14px 0; border-top: 1px solid var(--linha); }
+.ac-comentario--resposta { padding: 4px 0 0; border-top: 0; }
+.ac-comentario--fixado > .ac-comentario__cabeca .ac-comentario__nome::before { content: "📌 "; }
+.ac-comentario--oculto { opacity: .75; }
+.ac-comentario--destacado { background: var(--suave); border-radius: 10px; padding-left: 10px; padding-right: 10px; }
+.ac-comentario__cabeca { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 4px; font-size: 14px; }
+.ac-comentario__nome { font-weight: 600; color: var(--ink); }
+.ac-comentario__quando, .ac-comentario__editado { font-size: 13px; color: var(--texto-3); }
+.ac-comentario__texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; color: var(--ink); }
+.ac-comentario__removido { margin: 0; font-style: italic; color: var(--texto-3); font-size: 14.5px; }
+.ac-comentario__acoes { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; }
+.ac-comentario__acao { padding: 8px 0; min-height: 36px; font-size: 13.5px; text-decoration: none; color: var(--texto-2); }
+.ac-comentario__acao:hover { color: var(--navy); text-decoration: underline; }
+.ac-comentario__acao--perigo:hover { color: var(--erro); }
+.ac-comentario__denunciado { align-self: center; font-size: 13px; color: var(--texto-3); }
+.ac-selo--equipe { color: var(--navy); background: var(--gold-2); border-color: var(--gold); }
+.ac-cartao-aula__linha { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.ac-cartao-aula__conversa { font-size: 12.5px; color: var(--texto-2); font-variant-numeric: lining-nums; white-space: nowrap; }
+/* Painel: aba Comentários */
+.co-linha--denunciado { border-color: rgba(181, 72, 58, .45); box-shadow: inset 3px 0 0 var(--erro); }
+.co-autor { margin: 4px 0; }
+.co-texto { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; }
+.co-form { display: grid; gap: 8px; margin-top: 10px; max-width: 640px; }
+.co-filtro-denuncia { align-self: center; }

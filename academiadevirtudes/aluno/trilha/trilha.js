@@ -18,11 +18,11 @@
   window.AcademiaAuth.proteger().then(function (ctx) {
     window.AcademiaLayout.montar(ctx);
     if (!C.idValido(id)) return naoEncontrada();
-    return Promise.all([C.trilhas(), C.aulas(), C.progresso(ctx.perfil.id), C.documentosTrilha(id)]).then(function (r) {
+    return Promise.all([C.trilhas(), C.aulas(), C.progresso(ctx.perfil.id), C.documentosTrilha(id), C.contagemComentarios()]).then(function (r) {
       var org = C.organizar(r[0], r[1], r[2]);
       var x = org.trilhas.filter(function (y) { return y.trilha.id === id; })[0];
       if (!x) return naoEncontrada();
-      montar(x, r[2], r[3] || []);
+      montar(x, r[2], r[3] || [], r[4] || {});
     });
   }).catch(function (err) { C.erro(alvo, err); });
 
@@ -33,7 +33,7 @@
     alvo.appendChild(C.vazio('Esta trilha não existe ou ainda não tem aulas disponíveis.'));
   }
 
-  function montar(x, progresso, docs) {
+  function montar(x, progresso, docs, comentarios) {
     var t = x.trilha;
     var total = x.aulas.length;
     document.title = t.titulo + ' · Área do Aluno · Academia de Virtudes';
@@ -92,7 +92,7 @@
     var grade = h('ol', { class: 'ac-grade', 'aria-labelledby': 'aulas-titulo' });
     x.aulas.forEach(function (a, i) {
       grade.appendChild(h('li', null, C.cardAula(a, {
-        trilha: t, progresso: progresso[a.id], rotulo: 'Aula ' + (i + 1),
+        trilha: t, progresso: progresso[a.id], rotulo: 'Aula ' + (i + 1), comentarios: comentarios[a.id],
         continuar: x.proxima && a.id === x.proxima.id && x.feitas > 0
       })));
     });

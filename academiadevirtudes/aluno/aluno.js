@@ -18,16 +18,17 @@
   var CFG = window.ACADEMIA_CONFIG;
   var h = AC.h;
   var $ = AC.$;
-  var estado = { org: null, trilhas: {}, progresso: {}, nome: '', filtro: 'todas' };
+  var estado = { org: null, trilhas: {}, progresso: {}, nome: '', filtro: 'todas', comentarios: {} };
 
   window.AcademiaAuth.proteger().then(function (ctx) {
     window.AcademiaLayout.montar(ctx);
     estado.nome = AC.primeiroNome(ctx.perfil && ctx.perfil.nome) || '';
-    return Promise.all([C.avisos(), C.trilhas(), C.aulas(), C.progresso(ctx.perfil.id)]);
+    return Promise.all([C.avisos(), C.trilhas(), C.aulas(), C.progresso(ctx.perfil.id), C.contagemComentarios()]);
   }).then(function (r) {
     mostrarAvisos(r[0]);
     estado.trilhas = C.porId(r[1]);
     estado.progresso = r[3];
+    estado.comentarios = r[4] || {};
     // Só o que o aluno vê como aluno (o admin pré-visualiza rascunhos pela página da aula).
     estado.org = C.organizar(r[1], r[2], r[3]);
     montar();
@@ -141,7 +142,7 @@
     var fila = h('ul', { class: 'ac-fila ac-fila--resumo', 'aria-labelledby': idTitulo });
     x.aulas.slice(inicio).forEach(function (a, k) {
       var i = inicio + k;
-      fila.appendChild(h('li', null, C.cardAula(a, { trilha: t, progresso: prog(a), rotulo: rotuloAula(i) })));
+      fila.appendChild(h('li', null, C.cardAula(a, { trilha: t, progresso: prog(a), rotulo: rotuloAula(i), comentarios: estado.comentarios[a.id] })));
     });
     var conta = x.feitas + ' de ' + total + (total === 1 ? ' aula' : ' aulas') + (x.feitas ? (total === 1 ? ' concluída' : ' concluídas') : '');
     return h('section', { class: 'ac-trilha', id: 'trilha-' + t.id, 'data-trilha': t.id, 'aria-labelledby': idTitulo },
@@ -214,7 +215,7 @@
     var grade = h('ul', { class: 'ac-grade' });
     achadas.forEach(function (a) {
       var t = trilhaDe(a);
-      grade.appendChild(h('li', null, C.cardAula(a, { trilha: t, progresso: prog(a), rotulo: t ? t.titulo : (a.tipo === 'pdf' ? 'Material' : 'Aula') })));
+      grade.appendChild(h('li', null, C.cardAula(a, { trilha: t, progresso: prog(a), rotulo: t ? t.titulo : (a.tipo === 'pdf' ? 'Material' : 'Aula'), comentarios: estado.comentarios[a.id] })));
     });
     res.appendChild(grade);
     C.ajustarBarras(res);

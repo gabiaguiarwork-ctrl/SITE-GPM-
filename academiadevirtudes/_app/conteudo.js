@@ -172,6 +172,14 @@
         .map(function (l) { return l.conteudo_id; });
     }, function () { return []; });
   };
+  // Quantos comentários cada aula tem: { [aula_id]: n }. Se a função não existir ainda, devolve {}.
+  C.contagemComentarios = function () {
+    return A.cliente().rpc('comentarios_contagem').then(function (r) {
+      var m = {};
+      if (!r.error && Array.isArray(r.data)) r.data.forEach(function (l) { if (l && C.idValido(l.conteudo_id)) m[l.conteudo_id] = Number(l.total) || 0; });
+      return m;
+    }, function () { return {}; });
+  };
   C.salvarProgresso = function (alunoId, aulaId, campos) {
     var linha = { aluno_id: alunoId, conteudo_id: aulaId };
     if ('concluido' in campos) linha.concluido = !!campos.concluido;
@@ -246,7 +254,7 @@
 
   /* ---------- Cartão de aula (vitrine, trilha e busca) · tema claro, 26/11/2026 ---------- */
   // Imagem 16:9 em cima e o texto embaixo, fora da imagem.
-  // opcoes = { trilha, progresso (linha do aluno), rotulo ("Aula 1"), continuar (selo na próxima aula) }
+  // opcoes = { trilha, progresso (linha do aluno), rotulo ("Aula 1"), continuar (selo na próxima aula), comentarios (n) }
   C.cardAula = function (a, opcoes) {
     opcoes = opcoes || {};
     var p = opcoes.progresso;
@@ -270,7 +278,11 @@
       h('span', { class: 'ac-cartao-aula__corpo' },
         opcoes.rotulo ? h('span', { class: 'ac-cartao-aula__rotulo' }, opcoes.rotulo) : null,
         h('span', { class: 'ac-cartao-aula__titulo' }, a.titulo),
-        h('span', { class: 'ac-cartao-aula__meta' + (feito ? ' ac-cartao-aula__meta--feito' : '') }, meta),
+        h('span', { class: 'ac-cartao-aula__linha' },
+          h('span', { class: 'ac-cartao-aula__meta' + (feito ? ' ac-cartao-aula__meta--feito' : '') }, meta),
+          opcoes.comentarios ? h('span', { class: 'ac-cartao-aula__conversa' },
+            h('span', { 'aria-hidden': 'true' }, '💬 ' + opcoes.comentarios),
+            h('span', { class: 'ac-sr-only' }, opcoes.comentarios === 1 ? '1 comentário' : opcoes.comentarios + ' comentários')) : null),
         pct ? C.barrinha(pct, 'Progresso em ' + a.titulo) : null));
   };
   // Barra fina de progresso (a largura vem da classe .ac-pct-N; chame C.ajustarBarras depois de montar)

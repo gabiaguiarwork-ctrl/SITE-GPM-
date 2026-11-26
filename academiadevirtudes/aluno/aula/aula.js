@@ -17,12 +17,13 @@
   var id = AC.parametro('id');
   var INTERVALO = 15000;
 
-  var alunoId = null, aula = null, player = null;
+  var alunoId = null, aula = null, player = null, souAdmin = false;
   var salvoSeg = 0, concluido = false;
 
   window.AcademiaAuth.proteger().then(function (ctx) {
     window.AcademiaLayout.montar(ctx);
     alunoId = ctx.perfil.id;
+    souAdmin = ctx.perfil.role === 'admin';
     if (!C.idValido(id)) return naoEncontrada();
     return C.aula(id).then(function (a) {
       if (!a) return naoEncontrada();
@@ -96,6 +97,9 @@
     principal.appendChild(msg);
 
     if (a.descricao) principal.appendChild(h('p', { class: 'ac-aula__descricao' }, a.descricao));
+
+    // Conversa da aula (logo abaixo do vídeo/PDF e da descrição)
+    if (window.AcademiaConversa) window.AcademiaConversa.montar(principal, { aulaId: a.id, admin: souAdmin, previa: previa });
 
     // PDFs de apoio
     if (anexos.length) {
