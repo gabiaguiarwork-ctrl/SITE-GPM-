@@ -254,7 +254,7 @@
 
   <!-- ===================== Trilhas ===================== -->
   <section class="ac-painel" id="painel-trilhas" role="tabpanel" aria-labelledby="aba-trilhas" hidden>
-    <p class="ac-sub">Trilhas organizam as aulas em fileiras na vitrine. São opcionais: aula sem trilha aparece nas fileiras gerais. Uma trilha só aparece para o aluno quando tem aula publicada.</p>
+    <p class="ac-sub">Trilhas organizam as aulas na vitrine. Toda aula publicada pertence a uma trilha, e a trilha só aparece para o aluno quando tem aula publicada. Na edição da trilha ficam a introdução, o vídeo de introdução, as capas e os documentos principais.</p>
     <div class="ac-linha-acoes ac-linha-acoes--compacta"><button class="ac-btn" type="button" id="nova-trilha">Nova trilha</button></div>
     <form class="ac-secao ac-formulario" id="form-trilha" novalidate hidden>
       <h2 id="t-form-trilha" tabindex="-1">Nova trilha</h2>
@@ -278,7 +278,7 @@
         <div class="ac-campo"><label for="tr-capa-vertical">Capa em pé (2:3, ex. 800 × 1200 px; até 2 MB)</label><input class="ac-input" id="tr-capa-vertical" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa-vertical"><p class="ac-ajuda" id="ajuda-tr-capa-vertical">Usada na fileira de trilhas do celular. Sem ela, a capa deitada é recortada.</p>
           <label class="ac-check" for="tr-capa-vertical-remover" id="campo-tr-capa-vertical-remover" hidden><input type="checkbox" id="tr-capa-vertical-remover"><span>Remover a capa em pé</span></label></div>
       </div>
-      <fieldset class="ac-campo">
+      <fieldset class="ac-tr-docs">
         <legend class="ac-rotulo">Documentos principais (PDFs da trilha, até 20 MB cada)</legend>
         <div class="ac-soltar ac-soltar--menor" id="tr-soltar-docs">
           <input class="ac-soltar__input" id="tr-docs" type="file" accept="application/pdf" multiple aria-describedby="erro-tr-docs">
