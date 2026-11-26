@@ -8,7 +8,8 @@
 --
 -- Usuários: …71 aluno com cadastro completo · …72 admin · …73 aluno sem CPF (incompleto)
 -- Trilhas:  …81 tem aula visível · …82 só tem aula agendada
--- Aulas:    …83 videoaula (YouTube) na trilha 81 · …84 PDF sem trilha
+-- Aulas:    …83 videoaula (YouTube) na trilha 81 · …84 PDF na trilha 81
+--           (desde a 0012, aula publicada precisa de trilha: o antigo "PDF sem trilha" foi para a 81)
 --           …85 videoaula agendada (trilha 82) · …86 rascunho (trilha 81)
 -- PDFs de apoio: …87 da aula 83 · …88 da aula 86 (rascunho)
 -- =====================================================================
@@ -40,7 +41,7 @@ insert into public.modulos (id, titulo, ordem) values
   ('00000000-0000-4000-8000-000000000082', 'TESTE4 trilha só agendada', 942);
 insert into public.conteudos (id, modulo_id, titulo, tipo, provedor, video_id, arquivo_path, arquivo_tamanho, ordem, publicado, liberado_em) values
   ('00000000-0000-4000-8000-000000000083', '00000000-0000-4000-8000-000000000081', 'TESTE4 videoaula', 'video', 'youtube', 'dQw4w9WgXcQ', null, null, 9410, true, null),
-  ('00000000-0000-4000-8000-000000000084', null, 'TESTE4 PDF sem trilha', 'pdf', null, null, 'teste4/aula.pdf', 2411724, 9420, true, null),
+  ('00000000-0000-4000-8000-000000000084', '00000000-0000-4000-8000-000000000081', 'TESTE4 PDF', 'pdf', null, null, 'teste4/aula.pdf', 2411724, 9420, true, null),
   ('00000000-0000-4000-8000-000000000085', '00000000-0000-4000-8000-000000000082', 'TESTE4 agendada', 'video', 'youtube', 'aqz-KE-bpKQ', null, null, 9430, true, now() + interval '3 days'),
   ('00000000-0000-4000-8000-000000000086', '00000000-0000-4000-8000-000000000081', 'TESTE4 rascunho', 'video', 'youtube', 'eRsGyueVLvQ', null, null, 9440, false, null);
 insert into public.anexos (id, conteudo_id, nome, arquivo_path, tamanho, ordem) values
@@ -77,7 +78,7 @@ set role authenticated;
 insert into _r (teste, esperado, obtido)
 select 'aluno vê só a trilha com aula visível', '81', string_agg(right(id::text, 2), ',' order by id) from public.modulos where id::text like '00000000-0000-4000-8000-00000000008%';
 insert into _r (teste, esperado, obtido)
-select 'aluno vê a videoaula e a aula sem trilha (não vê agendada nem rascunho)', '83,84', string_agg(right(id::text, 2), ',' order by id) from public.conteudos where id::text like '00000000-0000-4000-8000-00000000008%';
+select 'aluno vê a videoaula e o PDF (não vê agendada nem rascunho)', '83,84', string_agg(right(id::text, 2), ',' order by id) from public.conteudos where id::text like '00000000-0000-4000-8000-00000000008%';
 insert into _r (teste, esperado, obtido)
 select 'aluno vê só o PDF de apoio de aula visível', '87', string_agg(right(id::text, 2), ',' order by id) from public.anexos where id::text like '00000000-0000-4000-8000-00000000008%';
 insert into _r (teste, esperado, obtido) select 'PDF principal de aula visível: liberado', 'true', privado.material_visivel('teste4/aula.pdf')::text;
@@ -86,7 +87,7 @@ insert into _r (teste, esperado, obtido) select 'PDF de apoio de rascunho: bloqu
 insert into _r (teste, esperado, obtido) select 'aluno: admin_uso_storage() não devolve nada', '0', count(*)::text from public.admin_uso_storage();
 do $$ declare n int; begin
   insert into public.progresso (aluno_id, conteudo_id, posicao_seg) values ('00000000-0000-4000-8000-000000000071', '00000000-0000-4000-8000-000000000084', 0);
-  insert into _r values (default, 'aluno grava progresso em aula sem trilha', 'ok', 'ok');
+  insert into _r values (default, 'aluno grava progresso no PDF', 'ok', 'ok');
   begin
     insert into public.progresso (aluno_id, conteudo_id) values ('00000000-0000-4000-8000-000000000071', '00000000-0000-4000-8000-000000000085');
     insert into _r values (default, 'aluno NÃO grava progresso em aula agendada', 'erro', 'gravou');
@@ -178,10 +179,12 @@ select 'publicar depois grava a data de publicação', 'sim', case when publicad
   from public.conteudos where id = '00000000-0000-4000-8000-000000000086';
 
 -- ---------------------------------------------------------------------
--- 7) Excluir trilha não apaga as aulas
+-- 7) Excluir trilha não apaga as aulas (desde a 0012: só sem aula publicada;
+--    o admin volta as publicadas para rascunho antes)
 -- ---------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-000000000072","role":"authenticated","aal":"aal2"}', false);
 set role authenticated;
+update public.conteudos set publicado = false where modulo_id = '00000000-0000-4000-8000-000000000081' and publicado;
 delete from public.modulos where id = '00000000-0000-4000-8000-000000000081';
 reset role;
 insert into _r (teste, esperado, obtido)
@@ -192,8 +195,8 @@ select 'excluir trilha: as aulas ficam, sem trilha', '83:sem,86:sem', string_agg
 -- 8) Auditoria
 -- ---------------------------------------------------------------------
 insert into _r (teste, esperado, obtido)
-select 'auditoria: anexar, remover PDF, publicar aula, criar aula e excluir trilha (pelo admin)',
-       'anexar_pdf,criar_aula,excluir_trilha,publicar_aula,remover_pdf',
+select 'auditoria: anexar, remover PDF, publicar, despublicar e criar aula e excluir trilha (pelo admin)',
+       'anexar_pdf,criar_aula,despublicar_aula,excluir_trilha,publicar_aula,remover_pdf',
        string_agg(distinct acao, ',' order by acao)
   from public.auditoria
  where quem = '00000000-0000-4000-8000-000000000072'
