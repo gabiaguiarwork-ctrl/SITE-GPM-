@@ -48,6 +48,9 @@
   --erro: #B5483A;
   --ok: #2F7A4F;
   --foco: #85652A;
+  --topo: rgba(255, 253, 248, .94);
+  --placeholder: #6E7586;
+  --fundo-pagina: var(--paper);
   --sombra: 0 1px 2px rgba(20, 32, 59, .05), 0 6px 18px -12px rgba(20, 32, 59, .18);
   --sombra-alta: 0 2px 4px rgba(20, 32, 59, .06), 0 16px 32px -18px rgba(20, 32, 59, .35);
   /* nomes antigos, para o painel e as telas que ainda usam */
@@ -71,7 +74,7 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--paper);
+  background: var(--fundo-pagina);
   color: var(--ink);
   font: 400 16px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
@@ -139,7 +142,7 @@ p { margin: 0; }
   border: 1px solid var(--linha-forte); border-radius: 12px;
   transition: border-color .2s, box-shadow .2s;
 }
-.ac-input::placeholder { color: #6E7586; }
+.ac-input::placeholder { color: var(--placeholder); }
 .ac-input:focus { outline: none; border-color: var(--ouro-texto); box-shadow: 0 0 0 3px rgba(201, 164, 92, .25); }
 .ac-input[aria-invalid="true"] { border-color: var(--erro); }
 .ac-input[readonly] { opacity: .75; }
@@ -205,7 +208,7 @@ p { margin: 0; }
 /* ---------- Área logada: header e footer ---------- */
 .ac-topo {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(255, 253, 248, .94); border-bottom: 1px solid var(--linha);
+  background: var(--topo); border-bottom: 1px solid var(--linha);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
 .ac-topo__barra {
@@ -504,7 +507,7 @@ h1[tabindex="-1"]:focus { outline: none; }
    ===================================================================== */
 .ac-capa-pdf {
   position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; border-radius: 6px;
-  font: 600 11px var(--sans); letter-spacing: .08em; color: var(--navy); background: var(--gold-2);
+  font: 600 11px var(--sans); letter-spacing: .08em; color: #14203B; background: var(--gold-2);
 }
 
 /* =====================================================================
@@ -517,7 +520,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Banner: A Escola de Atenas com degradê azul-noite; o texto fica sobre o degradê, nunca sobre a pintura */
 .ac-banner {
   position: relative; isolation: isolate; overflow: hidden; margin: 16px -4px 0;
-  border-radius: 18px; background: var(--navy); color: var(--ivory);
+  border-radius: 18px; background: #0B1A3A; color: var(--ivory);
 }
 @media (min-width: 701px) { .ac-banner { margin: 24px 0 0; min-height: 300px; display: flex; align-items: center; } }
 .ac-banner__fundo { position: absolute; inset: 0; z-index: -2; }
@@ -535,8 +538,8 @@ h1[tabindex="-1"]:focus { outline: none; }
 .ac-banner__ola strong { color: #fff; font-weight: 600; }
 .ac-banner__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
 .ac-banner__acoes .ac-btn { min-height: 48px; padding: 0 22px; font-size: 15px; }
-.ac-banner .ac-btn { border-color: transparent; background: linear-gradient(180deg, #D9B877, #C9A45C); color: var(--ink); }
-.ac-banner .ac-btn:hover { color: var(--ink); }
+.ac-banner .ac-btn { border-color: transparent; background: linear-gradient(180deg, #D9B877, #C9A45C); color: #14203B; }
+.ac-banner .ac-btn:hover { color: #14203B; }
 .ac-banner .ac-btn.ac-btn--claro { background: transparent; border-color: rgba(244, 238, 226, .7); color: var(--ivory); }
 .ac-banner .ac-btn.ac-btn--claro:hover { background: rgba(244, 238, 226, .12); color: #fff; }
 .ac-banner :focus-visible { outline-color: var(--gold-2); }
@@ -653,7 +656,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 
 /* Capas vazias (sem imagem): símbolo da Academia sobre o marfim */
 .ac-cartao-aula__img--vazia, .ac-lista-aulas__capa--vazia, .ac-pdf-principal__capa--vazia, .ac-capa-previa__img--vazia, .ac-trilha-capa--vazia {
-  position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #FFFDF8, var(--suave) 72%);
+  position: relative; display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, var(--sup), var(--suave) 72%);
 }
 
 /* Depois das trilhas: crescimento e aproveitamento */
@@ -783,7 +786,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 .ac-tipo__nome { font-weight: 600; color: var(--ink); }
 .ac-tipo__ajuda { font-size: 13px; color: var(--texto-2); }
 .ac-tipo:has(input:checked) { border-color: var(--ouro-texto); background: rgba(201, 164, 92, .1); }
-.ac-tipo:has(input:checked) .ac-tipo__icone { background: var(--gold); color: var(--ink); }
+.ac-tipo:has(input:checked) .ac-tipo__icone { background: var(--gold); color: #14203B; }
 .ac-tipo:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 3px; }
 .ac-ajuda--destaque { color: var(--ouro-texto); }
 .ac-campo--curto { max-width: 280px; }
@@ -937,7 +940,7 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
 .ac-trilha-pe:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 12px; }
 .ac-trilha-pe__capa { display: block; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--suave); border: 1px solid var(--linha); box-shadow: var(--sombra); }
 .ac-trilha-pe__img { width: 100%; height: 100%; object-fit: cover; }
-.ac-trilha-pe__img--vazia { display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #FFFDF8, var(--suave) 72%); }
+.ac-trilha-pe__img--vazia { display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, var(--sup), var(--suave) 72%); }
 .ac-trilha-pe__img--vazia img { width: 44px; height: 44px; }
 .ac-trilha-pe__nome { font: 600 14px/1.3 var(--sans); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ac-trilha-pe__meta { font-size: 12.5px; color: var(--texto-2); font-variant-numeric: lining-nums; }
@@ -980,7 +983,7 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
 .ac-comentario__acao:hover { color: var(--navy); text-decoration: underline; }
 .ac-comentario__acao--perigo:hover { color: var(--erro); }
 .ac-comentario__denunciado { align-self: center; font-size: 13px; color: var(--texto-3); }
-.ac-selo--equipe { color: var(--navy); background: var(--gold-2); border-color: var(--gold); }
+.ac-selo--equipe { color: #14203B; background: var(--gold-2); border-color: var(--gold); }
 .ac-cartao-aula__linha { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
 .ac-cartao-aula__conversa { font-size: 12.5px; color: var(--texto-2); font-variant-numeric: lining-nums; white-space: nowrap; }
 /* Painel: aba Comentários */
@@ -989,3 +992,77 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
 .co-texto { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 75ch; }
 .co-form { display: grid; gap: 8px; margin-top: 10px; max-width: 640px; }
 .co-filtro-denuncia { align-self: center; }
+
+
+/* =====================================================================
+   Tema escuro (26/11/2026, mockup aprovado): mesmas regras, outras variáveis.
+   O tema vem do _app/tema.js (data-tema no <html>, antes de a página aparecer).
+   ===================================================================== */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --paper: #08142E;
+  --sup: #0E1F45;
+  --suave: #13254F;
+  --linha: rgba(201, 164, 92, .22);
+  --linha-forte: rgba(201, 164, 92, .4);
+  --trilho: rgba(244, 238, 226, .12);
+  --ink: #F4EEE2;
+  --navy: #F4EEE2;       /* títulos e marca: marfim */
+  --texto-2: #B9C0CF;
+  --texto-3: #A7AFC1;
+  --ouro-texto: #E2C88E; /* rótulos, links e números de destaque */
+  --erro: #F0A595;
+  --ok: #8FD3A8;
+  --foco: #E2C88E;
+  --topo: rgba(8, 20, 46, .92);
+  --placeholder: #98A1B4;
+  --fundo-pagina: radial-gradient(120% 50% at 50% -10%, #0E1F45, transparent 60%) #08142E;
+  --sombra: 0 1px 2px rgba(0, 0, 0, .25), 0 10px 24px -16px rgba(0, 0, 0, .6);
+  --sombra-alta: 0 2px 4px rgba(0, 0, 0, .3), 0 18px 36px -18px rgba(0, 0, 0, .75);
+}
+:root[data-tema="escuro"] body { background-attachment: fixed; }
+/* Componentes que invertem de outro jeito no escuro */
+:root[data-tema="escuro"] .ac-chip[aria-pressed="true"] { background: linear-gradient(180deg, #D9B877, #C9A45C); border-color: transparent; color: #14203B; }
+:root[data-tema="escuro"] .ac-chip { background: var(--sup); }
+:root[data-tema="escuro"] .ac-cartao-aula__selo { background: #E2C88E; color: #14203B; box-shadow: none; }
+:root[data-tema="escuro"] .ac-cartao-aula__continuar { background: #E2C88E; color: #14203B; }
+:root[data-tema="escuro"] .ac-cartao-aula__play span { background: rgba(8, 20, 46, .85); color: #E2C88E; border: 1px solid rgba(226, 200, 142, .6); box-shadow: none; }
+:root[data-tema="escuro"] .ac-banner { border: 1px solid rgba(226, 200, 142, .35); }
+:root[data-tema="escuro"] .ac-topo__nav a[aria-current="page"],
+:root[data-tema="escuro"] .ac-topo__nav a:hover, :root[data-tema="escuro"] .ac-topo__nav button:hover { background: rgba(201, 164, 92, .16); color: var(--ink); }
+:root[data-tema="escuro"] .ac-link-seta { color: #E2C88E; }
+:root[data-tema="escuro"] .ac-btn--contorno { background: transparent; color: var(--ink); border-color: var(--linha-forte); }
+:root[data-tema="escuro"] .ac-btn--contorno:hover { background: rgba(201, 164, 92, .12); color: var(--ink); }
+:root[data-tema="escuro"] .ac-msg--erro { background: rgba(240, 165, 149, .08); border-color: rgba(240, 165, 149, .45); }
+:root[data-tema="escuro"] .ac-msg--ok { background: rgba(143, 211, 168, .08); border-color: rgba(143, 211, 168, .45); }
+:root[data-tema="escuro"] .ac-dialogo::backdrop { background: rgba(0, 0, 0, .6); }
+:root[data-tema="escuro"] .co-linha--denunciado { border-color: rgba(240, 165, 149, .45); }
+/* Aba Inscrições: as cores originais (pensadas para fundo escuro) */
+:root[data-tema="escuro"] .in-aviso { color: #F3CF8E; border-color: rgba(240, 190, 110, .5); background: rgba(240, 190, 110, .08); }
+:root[data-tema="escuro"] .in-selo--sim, :root[data-tema="escuro"] .in-selo--email-enviado { color: #8FD3A8; border-color: rgba(143, 211, 168, .55); }
+:root[data-tema="escuro"] .in-selo--aguardando, :root[data-tema="escuro"] .in-selo--email-naoenviado { color: #F2D27A; border-color: rgba(242, 210, 122, .55); background: rgba(242, 210, 122, .08); }
+:root[data-tema="escuro"] .in-selo--naovai { color: #B9C0CF; border-color: rgba(185, 192, 207, .4); background: rgba(185, 192, 207, .06); }
+:root[data-tema="escuro"] .in-selo--espera { color: #F5A962; border-color: rgba(245, 169, 98, .6); background: rgba(245, 169, 98, .1); }
+
+/* Seletor de tema: "☀ Claro / ☾ Escuro" (no celular, só os ícones) */
+.ac-tema { display: inline-flex; flex-shrink: 0; gap: 2px; padding: 3px; border: 1px solid var(--linha); border-radius: 999px; background: var(--sup); order: 3; }
+.ac-tema__opcao {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; min-width: 38px; justify-content: center; padding: 0 12px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--texto-2); font: 600 13px var(--sans); cursor: pointer;
+}
+.ac-tema__opcao:hover { color: var(--ink); }
+.ac-tema__opcao[aria-pressed="true"] { background: #E2C88E; color: #14203B; }
+.ac-tema__opcao:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.ac-topo__barra > .ac-topo__nav { order: 2; }
+@media (max-width: 640px) {
+  .ac-topo__barra > .ac-tema { order: 2; }
+  .ac-topo__barra > .ac-topo__nav { order: 3; }
+  .ac-tema__texto { display: none; }
+  .ac-tema__opcao { padding: 0 10px; }
+}
+/* Telas de acesso: discreto, no canto */
+.ac-tema--canto { position: absolute; top: 14px; right: 14px; z-index: 5; }
+@media (max-width: 640px) { .ac-tema--canto .ac-tema__texto { display: none; } }
+/* Troca de tema: cores com transição curta (sem animação para quem pediu menos movimento) */
+.ac-tema-transicao, .ac-tema-transicao * { transition: background-color .25s ease, color .25s ease, border-color .25s ease !important; }
+@media (prefers-reduced-motion: reduce) { .ac-tema-transicao, .ac-tema-transicao * { transition: none !important; } }
