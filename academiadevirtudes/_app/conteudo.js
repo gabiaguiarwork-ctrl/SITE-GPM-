@@ -147,6 +147,14 @@
     if (trilhaId) q = q.eq('modulo_id', trilhaId);
     return q.order('ordem').order('nome').then(dados);
   };
+  // Biblioteca GPM: livros publicados (a RLS só devolve publicados para o aluno)
+  C.livros = function () {
+    return A.cliente().from('livros').select('id, titulo, autor, palavra, categoria, descricao, capa_path, link_amazon, ordem, publicado')
+      .order('ordem').order('titulo').then(dados);
+  };
+  // Link de compra: só https em domínios da Amazon (a mesma regra do banco). Fora disso, nenhum link.
+  var AMAZON = /^https:\/\/(www\.)?(amazon\.com\.br|amazon\.com|amzn\.to)(\/[^\s]*)?$/;
+  C.linkAmazon = function (url) { url = String(url || '').trim(); return url.length <= 600 && AMAZON.test(url) ? url : ''; };
   C.avisos = function () {
     return A.cliente().from('avisos').select('id, titulo, texto, criado_em').eq('publicado', true)
       .order('criado_em', { ascending: false }).limit(5).then(dados);
@@ -315,7 +323,9 @@
   };
   // "Trilha 1 · Curso" quando a trilha tem subtítulo; senão "Trilha 1".
   C.rotuloTrilha = function (x) { return 'Trilha ' + x.numero + (x.trilha.subtitulo ? ' · ' + x.trilha.subtitulo : ''); };
-  C.linkTrilha = function (t) { return CFG.rotas.trilha + '?id=' + encodeURIComponent(t.id); };
+  // A trilha "Biblioteca GPM" abre a vitrine de livros (/aluno/biblioteca/), não a página comum da trilha.
+  C.ehBiblioteca = function (t) { return !!t && C.normalizar(t.titulo).replace(/\s+/g, ' ').trim() === 'biblioteca gpm'; };
+  C.linkTrilha = function (t) { return C.ehBiblioteca(t) ? CFG.rotas.biblioteca : CFG.rotas.trilha + '?id=' + encodeURIComponent(t.id); };
   C.capaTrilhaUrl = function (x) {
     return C.capaUrl(x.trilha.capa_path) || (x.aulas[0] ? C.capaAulaUrl(x.aulas[0], null) : '');
   };

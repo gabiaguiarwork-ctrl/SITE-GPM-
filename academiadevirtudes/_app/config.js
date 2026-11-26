@@ -34,6 +34,7 @@
       aula: BASE + '/aluno/aula/',
       trilha: BASE + '/aluno/trilha/',
       trilhas: BASE + '/aluno/trilhas/',
+      biblioteca: BASE + '/aluno/biblioteca/',
       materiais: BASE + '/aluno/materiais/'
     }),
 

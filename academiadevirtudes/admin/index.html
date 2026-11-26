@@ -9,19 +9,20 @@
 <title>Painel · Área do Aluno · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
 <script src="/academiadevirtudes/_app/tema.js?v=2"></script>
-<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=18">
-<script src="/academiadevirtudes/_app/config.js?v=5" defer></script>
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=21">
+<script src="/academiadevirtudes/_app/config.js?v=8" defer></script>
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
 <script src="/academiadevirtudes/_app/auth.js?v=7" defer></script>
 <script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
-<script src="/academiadevirtudes/_app/conteudo.js?v=11" defer></script>
+<script src="/academiadevirtudes/_app/conteudo.js?v=14" defer></script>
 <script src="/academiadevirtudes/_app/campos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/admin.js?v=6" defer></script>
 <script src="/academiadevirtudes/admin/alunos.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/aulas.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/avisos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
+<script src="/academiadevirtudes/admin/biblioteca.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/iniciar.js?v=1" defer></script>
@@ -51,6 +52,7 @@
     <button class="ac-aba" role="tab" type="button" id="aba-trilhas" aria-controls="painel-trilhas" aria-selected="false" tabindex="-1">Trilhas</button>
     <button class="ac-aba" role="tab" type="button" id="aba-avisos" aria-controls="painel-avisos" aria-selected="false" tabindex="-1">Avisos</button>
     <button class="ac-aba" role="tab" type="button" id="aba-relatorios" aria-controls="painel-relatorios" aria-selected="false" tabindex="-1">Relatórios</button>
+    <button class="ac-aba" role="tab" type="button" id="aba-biblioteca" aria-controls="painel-biblioteca" aria-selected="false" tabindex="-1">Biblioteca</button>
     <button class="ac-aba" role="tab" type="button" id="aba-comentarios" aria-controls="painel-comentarios" aria-selected="false" tabindex="-1">Comentários</button>
     <button class="ac-aba" role="tab" type="button" id="aba-inscricoes" aria-controls="painel-inscricoes" aria-selected="false" tabindex="-1">Inscrições</button>
   </div>
@@ -327,6 +329,47 @@
       </div>
     </form>
     <ul class="ac-lista ac-lista--admin" id="lista-avisos" aria-live="polite"></ul>
+  </section>
+
+  <!-- ===================== Biblioteca GPM (livros) ===================== -->
+  <section class="ac-painel" id="painel-biblioteca" role="tabpanel" aria-labelledby="aba-biblioteca" hidden>
+    <p class="ac-sub">Livros recomendados por Eduardo Pitombo Mesquita, sem preço: cada um leva para a página do livro na Amazon (link de associado da GPM). Só aparecem para os alunos os publicados.</p>
+    <div class="ac-linha-acoes ac-linha-acoes--compacta"><button class="ac-btn" type="button" id="novo-livro">Novo livro</button></div>
+    <form class="ac-secao ac-formulario" id="form-livro" novalidate hidden>
+      <h2 id="t-form-livro" tabindex="-1">Novo livro</h2>
+      <input type="hidden" id="bi-id">
+      <div class="ac-grade-2">
+        <div class="ac-campo"><label for="bi-titulo-campo">Título</label><input class="ac-input" id="bi-titulo-campo" maxlength="160" required aria-describedby="erro-bi-titulo-campo"><p class="ac-erro-campo" id="erro-bi-titulo-campo" hidden></p></div>
+        <div class="ac-campo"><label for="bi-autor">Autor</label><input class="ac-input" id="bi-autor" maxlength="120" required aria-describedby="erro-bi-autor"><p class="ac-erro-campo" id="erro-bi-autor" hidden></p></div>
+        <div class="ac-campo"><label for="bi-palavra">Palavra (o que fica do livro)</label><input class="ac-input" id="bi-palavra" maxlength="40" placeholder="Ex.: Contribuição"></div>
+        <div class="ac-campo"><label for="bi-categoria">Categoria</label><select class="ac-select" id="bi-categoria"></select></div>
+      </div>
+      <div class="ac-campo" id="campo-bi-categoria-nova" hidden><label for="bi-categoria-nova">Nome da nova categoria</label><input class="ac-input" id="bi-categoria-nova" maxlength="60" aria-describedby="erro-bi-categoria-nova"><p class="ac-erro-campo" id="erro-bi-categoria-nova" hidden></p></div>
+      <div class="ac-campo">
+        <label for="bi-descricao">Descrição (texto puro, até 1.200 caracteres)</label>
+        <textarea class="ac-input ac-textarea" id="bi-descricao" maxlength="1200" rows="6" aria-describedby="bi-descricao-conta"></textarea>
+        <p class="ac-contagem" id="bi-descricao-conta" aria-live="polite"></p>
+      </div>
+      <div class="ac-campo">
+        <label for="bi-link">Link da Amazon (link de associado; opcional por enquanto)</label>
+        <input class="ac-input" id="bi-link" inputmode="url" autocomplete="off" maxlength="600" placeholder="https://amzn.to/…" aria-describedby="ajuda-bi-link erro-bi-link">
+        <p class="ac-ajuda" id="ajuda-bi-link">Só links https da Amazon: amazon.com.br, amzn.to ou amazon.com. Sem link, o livro aparece com "Em breve na loja".</p>
+        <p class="ac-erro-campo" id="erro-bi-link" hidden></p>
+      </div>
+      <div class="ac-campo">
+        <label for="bi-capa">Capa (JPG, PNG ou WebP até 2 MB; em pé, 2:3, por exemplo 800 × 1200 px)</label>
+        <input class="ac-input" id="bi-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-bi-capa">
+        <p class="ac-ajuda" id="ajuda-bi-capa">Sem capa, aparece uma capa tipográfica com o título e o autor. Em branco, mantém a atual.</p>
+        <label class="ac-check" for="bi-capa-remover" id="campo-bi-capa-remover" hidden><input type="checkbox" id="bi-capa-remover"><span>Remover a capa enviada</span></label>
+      </div>
+      <label class="ac-check" for="bi-publicado"><input type="checkbox" id="bi-publicado"><span>Publicado (aparece para os alunos)</span></label>
+      <div class="ac-linha-acoes">
+        <button class="ac-btn" type="submit" id="btn-livro">Salvar livro</button>
+        <button class="ac-btn ac-btn--contorno" type="button" data-fechar="form-livro">Cancelar</button>
+      </div>
+    </form>
+    <p class="ac-meta" id="bi-resumo" aria-live="polite"></p>
+    <ul class="ac-lista ac-lista--admin" id="bi-lista" aria-live="polite"></ul>
   </section>
 
   <!-- ===================== Comentários (moderação) ===================== -->

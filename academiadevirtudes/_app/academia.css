@@ -1066,3 +1066,80 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
 /* Troca de tema: cores com transição curta (sem animação para quem pediu menos movimento) */
 .ac-tema-transicao, .ac-tema-transicao * { transition: background-color .25s ease, color .25s ease, border-color .25s ease !important; }
 @media (prefers-reduced-motion: reduce) { .ac-tema-transicao, .ac-tema-transicao * { transition: none !important; } }
+
+/* =====================================================================
+   Biblioteca GPM (0013): vitrine de livros com link para a Amazon
+   ===================================================================== */
+.ac-bi-topo { display: grid; gap: 24px; align-items: center; margin: 24px 0 8px; padding: 28px 24px; background: var(--sup); border: 1px solid var(--linha); border-radius: 18px; box-shadow: var(--sombra); }
+@media (min-width: 900px) { .ac-bi-topo { grid-template-columns: 1.3fr 1fr; padding: 40px 40px; } }
+.ac-bi-topo h1 { margin: 8px 0 12px; font-size: clamp(34px, 4.4vw, 48px); }
+.ac-bi-topo__texto { margin: 0; max-width: 56ch; color: var(--texto-2); font-size: 15.5px; }
+.ac-bi-estante { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; height: 170px; }
+.ac-bi-estante .ac-livro-capa { width: 92px; flex-shrink: 0; }
+.ac-bi-estante .ac-livro-capa:nth-child(1) { transform: rotate(-4deg); }
+.ac-bi-estante .ac-livro-capa:nth-child(3) { transform: rotate(3deg); }
+.ac-bi-estante .ac-livro-capa__titulo { font-size: 12px; }
+.ac-bi-estante .ac-livro-capa__autor { display: none; }
+@media (max-width: 899px) { .ac-bi-estante { justify-content: flex-start; height: 130px; } .ac-bi-estante .ac-livro-capa { width: 70px; } }
+
+/* Capa do livro (2:3, com "lombada" e sombra de livro) */
+.ac-livro-capa {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 2 / 3; width: 100%;
+  overflow: hidden; border-radius: 3px 9px 9px 3px; background: var(--suave);
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, .18), 0 10px 22px rgba(20, 32, 59, .22);
+}
+.ac-livro-capa__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ac-livro-capa--tipo { padding: 14px 12px 12px 18px; color: #F4EEE2; }
+.ac-livro-capa--tipo::after { content: ""; position: absolute; inset: 8px 8px 8px 14px; border: 1px solid rgba(226, 200, 142, .45); border-radius: 2px; pointer-events: none; }
+.ac-livro-capa__titulo { position: relative; font: 500 18px/1.15 var(--serif); overflow-wrap: break-word; }
+.ac-livro-capa__autor { position: relative; font: 600 9.5px/1.3 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #E2C88E; }
+.ac-livro-capa--grande .ac-livro-capa__titulo { font-size: 26px; }
+.ac-livro-capa--grande .ac-livro-capa__autor { font-size: 11px; }
+.ac-livro-capa--c1 { background: #1D3A5F; } .ac-livro-capa--c2 { background: #6E2A2A; } .ac-livro-capa--c3 { background: #2F4A3A; } .ac-livro-capa--c4 { background: #7A4E1D; }
+.ac-livro-capa--c5 { background: #24262E; } .ac-livro-capa--c6 { background: #3B3F6B; } .ac-livro-capa--c7 { background: #4F2840; } .ac-livro-capa--c8 { background: #1E4D57; }
+
+/* Grade: 6 por linha no computador, 2 no celular */
+.ac-livros { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 26px 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .ac-livros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .ac-livros { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1150px) { .ac-livros { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ac-livros__vazio { grid-column: 1 / -1; }
+.ac-livro { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.ac-livro__capa-botao { display: block; width: 100%; padding: 0; margin-bottom: 4px; border: 0; background: none; cursor: pointer; transition: transform .2s var(--ease); }
+.ac-livro__capa-botao:hover { transform: translateY(-3px); }
+.ac-livro__palavra { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--linha-forte); font: 600 11.5px var(--sans); color: var(--ouro-texto); }
+.ac-livro__h { margin: 0; font: inherit; }
+.ac-livro__titulo { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: 600 15px/1.3 var(--sans); color: var(--ink); }
+.ac-livro__titulo:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ac-livro__titulo:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; border-radius: 4px; }
+.ac-livro__autor { margin: 0; font-size: 13.5px; color: var(--texto-2); }
+.ac-livro__amazon, .ac-livro__embreve { margin-top: auto; min-height: 36px; padding: 0 14px; font-size: 13px; }
+.ac-livro__embreve { display: inline-flex; align-items: center; border-radius: 999px; border: 1px dashed var(--linha-forte); color: var(--texto-2); font-weight: 600; cursor: default; }
+.ac-bi-aviso { margin: 18px 0 0; font-size: 12.5px; color: var(--texto-3); }
+.ac-bi-materiais { margin-top: 38px; }
+.ac-bi-videos { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .ac-livro__capa-botao:hover { transform: none; } }
+
+/* Detalhe do livro (diálogo) */
+.ac-livro-detalhe { width: min(880px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; }
+.ac-livro-detalhe__grade { display: grid; gap: 22px; }
+@media (min-width: 700px) { .ac-livro-detalhe__grade { grid-template-columns: 240px 1fr; gap: 32px; } }
+@media (max-width: 699px) { #bi-detalhe-capa { width: 170px; } }
+.ac-livro-detalhe__titulo { margin: 6px 0 4px; font-size: clamp(28px, 4vw, 38px); }
+.ac-livro-detalhe__titulo:focus { outline: none; }
+.ac-livro-detalhe__descricao { margin: 14px 0 18px; line-height: 1.7; white-space: pre-wrap; color: var(--ink); max-width: 62ch; }
+.ac-livro-detalhe__acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+.ac-livro-detalhe__acoes .ac-btn--mini { min-height: 48px; padding: 0 22px; font-size: 15px; }
+/* Painel: Biblioteca */
+.bi-miniatura { width: 56px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 6px 6px 3px; background: var(--suave); }
+.bi-miniatura--vazia { display: grid; place-items: center; padding: 4px; font-size: 10px; text-align: center; color: var(--texto-3); border: 1px dashed var(--linha-forte); }
+.ac-btn.ac-livro__embreve, .ac-btn.ac-livro__embreve:hover { background: transparent; border: 1px dashed var(--linha-forte); color: var(--texto-2); transform: none; box-shadow: none; }
+.ac-bi-estante .ac-livro-capa__titulo { display: none; }
+.ac-bi-livros .ac-secao-titulo { margin-top: 18px; }
+/* Celular: seletor de tema à direita do nome (a marca encolhe e o nome pode quebrar em duas linhas) */
+@media (max-width: 640px) {
+  .ac-topo__barra { column-gap: 8px; }
+  .ac-topo__marca { flex: 1 1 0; min-width: 0; }
+  .ac-topo__marca img { width: 28px; height: 28px; flex-shrink: 0; }
+  .ac-topo__marca span { font-size: 19px; }
+}

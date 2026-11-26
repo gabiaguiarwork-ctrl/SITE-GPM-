@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR" class="ac-carregando">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FAF6EE">
+<title>Biblioteca GPM · Área do Aluno · Academia de Virtudes</title>
+<link rel="icon" type="image/png" href="/assets/logo-alfa.png">
+<script src="/academiadevirtudes/_app/tema.js?v=2"></script>
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=21">
+<script src="/academiadevirtudes/_app/config.js?v=8" defer></script>
+<script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
+<script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
+<script src="/academiadevirtudes/_app/auth.js?v=7" defer></script>
+<script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
+<script src="/academiadevirtudes/_app/conteudo.js?v=14" defer></script>
+<script src="/academiadevirtudes/aluno/biblioteca/biblioteca.js?v=4" defer></script>
+</head>
+<body>
+<div class="ac-loader" role="status">Carregando…</div>
+
+<header class="ac-topo">
+  <div class="ac-topo__barra">
+    <a class="ac-topo__marca" href="/academiadevirtudes/aluno/"><img src="/assets/academia-de-virtudes-simbolo.webp" alt="" width="34" height="34"><span>Academia de Virtudes</span></a>
+    <nav class="ac-topo__nav" aria-label="Área do Aluno">
+      <a href="/academiadevirtudes/aluno/">Início</a>
+      <a href="/academiadevirtudes/aluno/trilhas/" data-ativo-em="/academiadevirtudes/aluno/trilha/">Trilhas</a>
+      <a href="/academiadevirtudes/aluno/biblioteca/">Biblioteca GPM</a>
+      <a href="/academiadevirtudes/aluno/materiais/">Materiais</a>
+      <a href="/academiadevirtudes/aluno/perfil/">Perfil</a>
+      <a href="/academiadevirtudes/admin/" data-so-admin hidden>Admin</a>
+      <button type="button" data-sair>Sair</button>
+    </nav>
+  </div>
+</header>
+
+<main class="ac-conteudo ac-vitrine ac-biblioteca" id="conteudo">
+  <section class="ac-bi-topo" aria-labelledby="bi-h1">
+    <div>
+      <p class="ac-rotulo-trilha">Biblioteca GPM</p>
+      <h1 id="bi-h1">Leituras que viram <em>prática.</em></h1>
+      <p class="ac-bi-topo__texto">Livros escolhidos por Eduardo Pitombo Mesquita para quem lidera na economia real. Cada um vem com uma palavra: o que fica quando o livro já foi esquecido.</p>
+    </div>
+    <div class="ac-bi-estante" id="bi-estante" aria-hidden="true" hidden></div>
+  </section>
+
+  <div class="ac-barra">
+    <div class="ac-chips" id="bi-chips" role="group" aria-label="Mostrar categoria"></div>
+    <div class="ac-busca">
+      <label class="ac-sr-only" for="bi-busca">Buscar livro ou autor</label>
+      <svg class="ac-busca__lupa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input class="ac-input ac-busca__campo" id="bi-busca" type="search" placeholder="Buscar livro ou autor" autocomplete="off" maxlength="80">
+    </div>
+  </div>
+
+  <section class="ac-bi-livros" aria-labelledby="bi-titulo">
+    <h2 class="ac-secao-titulo" id="bi-titulo">Todos os livros</h2>
+    <p class="ac-sub" id="bi-conta" aria-live="polite"></p>
+    <ul class="ac-livros" id="bi-grade"><li class="ac-livros__vazio"><p class="ac-vazio">Carregando a biblioteca…</p></li></ul>
+  </section>
+
+  <section class="ac-trilha-docs ac-bi-materiais" id="bi-materiais" aria-labelledby="bi-mat-titulo" hidden>
+    <h2 class="ac-secao-titulo" id="bi-mat-titulo">Materiais da Biblioteca</h2>
+    <p class="ac-sub">Os PDFs da Biblioteca GPM, para abrir ou baixar. Cada link vale por alguns segundos, só para você.</p>
+  </section>
+
+  <p class="ac-bi-aviso">Você será direcionado para a Amazon. Como associados da Amazon, podemos receber por compras qualificadas.</p>
+
+  <dialog class="ac-dialogo ac-livro-detalhe" id="bi-detalhe" aria-labelledby="bi-detalhe-titulo">
+    <div class="ac-livro-detalhe__grade">
+      <div id="bi-detalhe-capa"></div>
+      <div>
+        <p class="ac-rotulo-trilha" id="bi-detalhe-rotulo"></p>
+        <h2 class="ac-livro-detalhe__titulo" id="bi-detalhe-titulo" tabindex="-1"></h2>
+        <p class="ac-livro__autor" id="bi-detalhe-autor"></p>
+        <p class="ac-livro-detalhe__descricao" id="bi-detalhe-descricao"></p>
+        <div class="ac-livro-detalhe__acoes"><span id="bi-detalhe-comprar"></span><button class="ac-btn ac-btn--contorno" type="button" id="bi-fechar">Voltar à biblioteca</button></div>
+        <p class="ac-bi-aviso">Você será direcionado para a Amazon. Como associados da Amazon, podemos receber por compras qualificadas.</p>
+      </div>
+    </div>
+  </dialog>
+</main>
+
+<footer class="ac-pe">
+  <p class="ac-pe__frase">Essência humana, potencial artificial.</p>
+  <p><a href="/politica-privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> · <a href="/">Grupo GPM</a> · © <span data-ano>2026</span></p>
+</footer>
+</body>
+</html>
