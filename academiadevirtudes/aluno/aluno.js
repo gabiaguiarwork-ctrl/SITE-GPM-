@@ -60,6 +60,7 @@
       return;
     }
     chips();
+    if (org.trilhas.length > 1) alvo.appendChild(fileiraTrilhas());
     org.trilhas.forEach(function (x) { alvo.appendChild(secaoTrilha(x)); });
     alvo.appendChild(lado());
     C.ajustarBarras(alvo);
@@ -113,6 +114,19 @@
     AC.$$('#trilhas [data-trilha]').forEach(function (s) { s.hidden = id !== 'todas' && s.getAttribute('data-trilha') !== id; });
     var lado = $('#trilhas .ac-lado');
     if (lado) lado.hidden = id !== 'todas';
+  }
+
+  /* ---------- Celular: fileira "Trilhas" com capas em pé (formato misto: trilhas em pé, aulas deitadas) ---------- */
+  function fileiraTrilhas() {
+    var lista = h('ul', { class: 'ac-fila-trilhas', 'aria-labelledby': 'fila-trilhas-titulo' });
+    estado.org.trilhas.forEach(function (x) {
+      lista.appendChild(h('li', null, h('a', { class: 'ac-trilha-pe', href: C.linkTrilha(x.trilha) },
+        h('span', { class: 'ac-trilha-pe__capa' }, C.imagem(C.capaVerticalUrl(x), 'ac-trilha-pe__img')),
+        h('span', { class: 'ac-trilha-pe__nome' }, x.trilha.titulo),
+        h('span', { class: 'ac-trilha-pe__meta' }, x.aulas.length + (x.aulas.length === 1 ? ' aula' : ' aulas') + ' · ' + x.pct + '%'))));
+    });
+    return h('section', { class: 'ac-trilhas-celular', 'aria-labelledby': 'fila-trilhas-titulo' },
+      h('h2', { class: 'ac-caixa__titulo', id: 'fila-trilhas-titulo' }, 'Trilhas'), lista);
   }
 
   /* ---------- 4. Seção de uma trilha ---------- */

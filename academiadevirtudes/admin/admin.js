@@ -191,8 +191,10 @@
       return Promise.all([
         ADM.sb().from('modulos').select('*').order('ordem').order('titulo'),
         ADM.sb().from('conteudos').select('*').order('ordem').order('titulo'),
-        ADM.sb().from('anexos').select('*').order('ordem').order('nome')
+        ADM.sb().from('anexos').select('*').order('ordem').order('nome'),
+        ADM.sb().from('trilha_documentos').select('*').order('ordem').order('nome')
       ]).then(function (r) {
+        ADM.estado.documentos = r[3] && !r[3].error ? r[3].data : [];
         if (r[0].error) throw r[0].error;
         if (r[1].error) throw r[1].error;
         if (r[2].error) throw r[2].error;

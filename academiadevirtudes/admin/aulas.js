@@ -29,6 +29,8 @@
 
   // Estado do formulário da aula
   var form = { pdf: null, anexos: [] };
+  // Estado do formulário da trilha: documentos principais [{ id?, arquivo?, arquivo_path?, nome, descricao, tamanho, removido? }]
+  var formTr = { docs: [] };
   var arrastando = null;
 
   function sb() { return ADM.sb(); }
@@ -574,11 +576,13 @@
     mods.forEach(function (m, i) {
       var aulas = ADM.estado.conteudos.filter(function (c) { return c.modulo_id === m.id; });
       var visiveis = aulas.filter(C.visivelAluno).length;
+      var nDocs = (ADM.estado.documentos || []).filter(function (d) { return d.modulo_id === m.id; }).length;
       ul.appendChild(h('li', { class: 'ac-linha-admin' },
         C.capa(m, 'ac-miniatura'),
         h('div', { class: 'ac-linha-admin__texto' },
           h('strong', null, m.titulo), h('br'),
-          h('span', { class: 'ac-meta' }, aulas.length + ' aula' + (aulas.length === 1 ? '' : 's') + ' · ' + visiveis + ' visíve' + (visiveis === 1 ? 'l' : 'is') + ' para os alunos' + (visiveis ? '' : ' (a trilha não aparece na vitrine)'))),
+          h('span', { class: 'ac-meta' }, aulas.length + ' aula' + (aulas.length === 1 ? '' : 's') + ' · ' + visiveis + ' visíve' + (visiveis === 1 ? 'l' : 'is') + ' para os alunos' + (visiveis ? '' : ' (a trilha não aparece na vitrine)') +
+            (nDocs ? ' · ' + nDocs + ' documento' + (nDocs === 1 ? '' : 's') : '') + (m.video_id ? ' · vídeo de introdução' : ''))),
         h('div', { class: 'ac-acoes-linha' },
           botao('↑', function () { mover('modulos', mods, i, i - 1).catch(ADM.falha); }, '', 'Subir ' + m.titulo),
           botao('↓', function () { mover('modulos', mods, i, i + 1).catch(ADM.falha); }, '', 'Descer ' + m.titulo),
@@ -589,6 +593,10 @@
   function novaTrilha() {
     var f = $('#form-trilha');
     f.reset();
+    formTr.docs = [];
+    mostrarDocs();
+    $('#campo-tr-video-remover').hidden = true;
+    $('#campo-tr-capa-vertical-remover').hidden = true;
     $('#tr-id').value = '';
     $('#t-form-trilha').textContent = 'Nova trilha';
     f.hidden = false;
@@ -601,6 +609,14 @@
     $('#t-form-trilha').textContent = 'Editar trilha';
     $('#tr-titulo').value = m.titulo || '';
     $('#tr-descricao').value = m.descricao || '';
+    $('#tr-subtitulo').value = m.subtitulo || '';
+    $('#tr-introducao').value = m.introducao || '';
+    $('#tr-video').value = m.video_id ? 'https://www.youtube.com/watch?v=' + m.video_id : '';
+    $('#campo-tr-video-remover').hidden = !m.video_id;
+    $('#campo-tr-capa-vertical-remover').hidden = !m.capa_vertical_path;
+    formTr.docs = (ADM.estado.documentos || []).filter(function (d) { return d.modulo_id === m.id; })
+      .map(function (d) { return { id: d.id, arquivo_path: d.arquivo_path, nome: d.nome, descricao: d.descricao || '', tamanho: d.tamanho }; });
+    mostrarDocs();
     f.hidden = false;
     f.scrollIntoView({ block: 'start', behavior: 'smooth' });
     $('#tr-titulo').focus({ preventScroll: true });
@@ -612,25 +628,136 @@
     if (!titulo.value.trim()) { titulo.focus(); return; }
     var id = $('#tr-id').value;
     var atual = ADM.estado.modulos.filter(function (m) { return m.id === id; })[0];
-    var dados = { titulo: titulo.value.trim().slice(0, 160), descricao: $('#tr-descricao').value.trim().slice(0, 4000) || null };
-    var capa = $('#tr-capa').files[0];
+    var video = $('#tr-video'), linkVideo = video.value.trim();
+    var videoId = linkVideo ? C.youtubeId(linkVideo) : null;
+    AC.erroCampo(video, linkVideo && !videoId ? 'Link do YouTube não reconhecido. Copie o endereço do vídeo (youtube.com/watch?v=… ou youtu.be/…).' : '');
+    if (linkVideo && !videoId) { video.focus(); return; }
+    if ($('#tr-video-remover').checked) videoId = null;
+    var faltaNome = formTr.docs.filter(function (d) { return !d.removido && !String(d.nome || '').trim(); })[0];
+    if (faltaNome) { erroArquivo('erro-tr-docs', 'Dê um nome para cada documento.'); return; }
+    var dados = {
+      titulo: titulo.value.trim().slice(0, 160),
+      subtitulo: $('#tr-subtitulo').value.trim().slice(0, 60) || null,
+      descricao: $('#tr-descricao').value.trim().slice(0, 4000) || null,
+      introducao: $('#tr-introducao').value.trim().slice(0, 12000) || null,
+      video_id: videoId
+    };
+    var capa = $('#tr-capa').files[0], capaV = $('#tr-capa-vertical').files[0];
+    var removerCapaV = $('#tr-capa-vertical-remover').checked;
+    var enviados = [], apagarDepois = [], mid = id;
     AC.ocupado(btn, true, 'Salvando…');
     var ultima = ADM.estado.modulos.reduce(function (m, x) { return Math.max(m, x.ordem || 0); }, 0);
     var passo = id
       ? sb().from('modulos').update(dados).eq('id', id).select('id').then(ok)
       : sb().from('modulos').insert(Object.assign({ ordem: ultima + 10, publicado: true }, dados)).select('id').then(ok);
     passo.then(function (linhas) {
-      var mid = id || linhas[0].id;
+      mid = id || linhas[0].id;
       if (!capa) return;
       var caminho = 'trilhas/' + mid + '/' + ADM.slug(dados.titulo) + '-' + Date.now() + '.' + EXT[capa.type];
       return ADM.enviarArquivo('capas', caminho, capa, IMAGENS, MAX_CAPA).then(function () {
+        enviados.push(['capas', caminho]);
         return sb().from('modulos').update({ capa_path: caminho }).eq('id', mid).then(ok);
-      }).then(function () { if (atual && atual.capa_path) return ADM.removerArquivo('capas', atual.capa_path); });
+      }).then(function () { if (atual && atual.capa_path) apagarDepois.push(['capas', atual.capa_path]); });
     }).then(function () {
-      $('#form-trilha').hidden = true;
-      ADM.msg('Trilha salva.', 'ok');
-      return recarregar();
-    }).catch(ADM.falha).then(function () { AC.ocupado(btn, false); });
+      // Capa em pé (2:3)
+      if (capaV) {
+        var caminhoV = 'trilhas/' + mid + '/vertical-' + ADM.slug(dados.titulo) + '-' + Date.now() + '.' + EXT[capaV.type];
+        return ADM.enviarArquivo('capas', caminhoV, capaV, IMAGENS, MAX_CAPA).then(function () {
+          enviados.push(['capas', caminhoV]);
+          return sb().from('modulos').update({ capa_vertical_path: caminhoV }).eq('id', mid).then(ok);
+        }).then(function () { if (atual && atual.capa_vertical_path) apagarDepois.push(['capas', atual.capa_vertical_path]); });
+      }
+      if (removerCapaV && atual && atual.capa_vertical_path) {
+        return sb().from('modulos').update({ capa_vertical_path: null }).eq('id', mid).then(ok)
+          .then(function () { apagarDepois.push(['capas', atual.capa_vertical_path]); });
+      }
+    }).then(function () { return salvarDocs(mid, enviados, apagarDepois); })
+      .then(function () {
+        apagarDepois.forEach(function (x) { ADM.removerArquivo(x[0], x[1]); });
+        $('#form-trilha').hidden = true;
+        $('#tr-envio').hidden = true;
+        ADM.msg('Trilha salva.', 'ok');
+        return recarregar();
+      }).catch(function (e) {
+        enviados.forEach(function (x) { ADM.removerArquivo(x[0], x[1]); });
+        ADM.falha(e);
+      }).then(function () { AC.ocupado(btn, false); });
+  }
+
+  /* ---------- Documentos principais da trilha ---------- */
+  // Envia os novos (com barra de progresso), atualiza nome/descrição/ordem dos que ficam e remove os tirados.
+  function salvarDocs(mid, enviados, apagarDepois) {
+    var ativos = formTr.docs.filter(function (d) { return !d.removido; });
+    var novos = ativos.filter(function (d) { return d.arquivo; });
+    var total = novos.reduce(function (s, d) { return s + d.arquivo.size; }, 0) || 1, feito = 0;
+    if (novos.length) $('#tr-envio').hidden = false;
+    function barra(fr, texto) {
+      var pct = Math.max(0, Math.min(100, Math.round(fr * 100)));
+      $('#tr-envio-texto').textContent = texto;
+      $('#tr-envio-trilho').setAttribute('aria-valuenow', String(pct));
+      $('#tr-envio-barra').className = 'ac-progresso__barra ac-pct-' + Math.round(pct / 5) * 5;
+    }
+    var p = Promise.resolve();
+    ativos.forEach(function (d, k) {
+      var campos = { nome: String(d.nome).trim().slice(0, 160), descricao: String(d.descricao || '').trim().slice(0, 600) || null, ordem: k };
+      p = p.then(function () {
+        if (d.id) return sb().from('trilha_documentos').update(campos).eq('id', d.id).then(ok);
+        var caminho = 'trilhas/' + mid + '/' + ADM.slug(campos.nome || d.arquivo.name) + '-' + Date.now() + '.pdf';
+        var base = feito;
+        return ADM.enviarComProgresso('materiais', caminho, d.arquivo, PDF, MAX_PDF, function (fr) {
+          barra((base + fr * d.arquivo.size) / total, 'Enviando ' + d.arquivo.name + '…');
+        }).then(function (c) {
+          feito += d.arquivo.size;
+          enviados.push(['materiais', c]);
+          return sb().from('trilha_documentos').insert(Object.assign({ modulo_id: mid, arquivo_path: c, tamanho: d.arquivo.size }, campos)).then(ok);
+        });
+      });
+    });
+    formTr.docs.filter(function (d) { return d.removido && d.id; }).forEach(function (d) {
+      p = p.then(function () {
+        return sb().from('trilha_documentos').delete().eq('id', d.id).then(ok).then(function () { apagarDepois.push(['materiais', d.arquivo_path]); });
+      });
+    });
+    return p;
+  }
+  function escolherDocs(lista) {
+    erroArquivo('erro-tr-docs', '');
+    var erros = [];
+    Promise.all(lista.map(function (f) {
+      return ADM.conferirArquivo(f, PDF, MAX_PDF).then(function () {
+        formTr.docs.push({ arquivo: f, nome: basePdf(f.name) || 'Documento', descricao: '', tamanho: f.size });
+      }).catch(function (err) { erros.push(f.name + ': ' + (err.mensagemPainel || 'arquivo não aceito.')); });
+    })).then(function () {
+      if (erros.length) erroArquivo('erro-tr-docs', erros.join(' '));
+      mostrarDocs();
+    });
+  }
+  function mostrarDocs() {
+    var ul = AC.limpar($('#tr-docs-lista'));
+    var ativos = formTr.docs.filter(function (d) { return !d.removido; });
+    ativos.forEach(function (d, k) {
+      var idNome = 'tr-doc-nome-' + k, idDesc = 'tr-doc-desc-' + k;
+      var nome = h('input', { class: 'ac-input', id: idNome, maxlength: '160', value: d.nome });
+      nome.addEventListener('input', function () { d.nome = nome.value; });
+      var desc = h('textarea', { class: 'ac-input ac-textarea', id: idDesc, maxlength: '600', rows: '2' });
+      desc.value = d.descricao || '';
+      desc.addEventListener('input', function () { d.descricao = desc.value; });
+      function trocarCom(j) {
+        var i = formTr.docs.indexOf(d), outro = ativos[j];
+        if (!outro) return;
+        var jj = formTr.docs.indexOf(outro);
+        formTr.docs[i] = outro; formTr.docs[jj] = d;
+        mostrarDocs();
+      }
+      ul.appendChild(h('li', { class: 'ac-doc-admin' },
+        h('div', { class: 'ac-campo' }, h('label', { for: idNome }, 'Nome do documento ' + (k + 1)), nome),
+        h('div', { class: 'ac-campo' }, h('label', { for: idDesc }, 'Descrição curta (opcional)'), desc),
+        h('p', { class: 'ac-meta' }, (d.arquivo ? 'Novo · será enviado ao salvar' : 'Já enviado') + (d.tamanho ? ' · ' + C.tamanho(d.tamanho) : '')),
+        h('div', { class: 'ac-acoes-linha' },
+          botao('↑', function () { trocarCom(k - 1); }, '', 'Subir ' + (d.nome || 'documento')),
+          botao('↓', function () { trocarCom(k + 1); }, '', 'Descer ' + (d.nome || 'documento')),
+          botao('Remover', function () { if (d.id) d.removido = true; else formTr.docs.splice(formTr.docs.indexOf(d), 1); mostrarDocs(); }, 'ac-btn--perigo', 'Remover ' + (d.nome || 'documento')))));
+    });
   }
   function excluirTrilha(m, b, n) {
     if (n) { moverAntesDeExcluir(m, b, n); return; }
@@ -696,6 +823,7 @@
     iniciar: function () {
       $('#nova-trilha').addEventListener('click', novaTrilha);
       $('#form-trilha').addEventListener('submit', salvarTrilha);
+      ligarSoltar($('#tr-soltar-docs'), $('#tr-docs'), escolherDocs);
     },
     mostrar: listarTrilhas,
     recarregar: recarregar

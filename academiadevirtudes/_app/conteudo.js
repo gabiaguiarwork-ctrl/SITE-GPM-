@@ -121,7 +121,8 @@
   C.capa = function (m, classe) { return C.imagem(C.capaUrl(m.capa_path), classe); };
 
   /* ---------- Consultas ---------- */
-  var CAMPOS_TRILHA = 'id, titulo, descricao, capa_path, ordem';
+  var CAMPOS_TRILHA = 'id, titulo, subtitulo, descricao, capa_path, capa_vertical_path, introducao, video_id, ordem';
+  var CAMPOS_DOC = 'id, modulo_id, nome, descricao, arquivo_path, tamanho, ordem';
   var CAMPOS_AULA = 'id, modulo_id, titulo, tipo, descricao, provedor, video_id, duracao_min, arquivo_path, arquivo_nome, arquivo_tamanho, url, texto, capa_path, ordem, publicado, liberado_em, publicado_em, destaque, criado_em';
   var CAMPOS_ANEXO = 'id, conteudo_id, nome, arquivo_path, tamanho, ordem';
   function dados(r) { if (r.error) throw r.error; return r.data; }
@@ -138,6 +139,12 @@
   C.anexos = function (aulaId) {
     var q = A.cliente().from('anexos').select(CAMPOS_ANEXO);
     if (aulaId) q = q.eq('conteudo_id', aulaId);
+    return q.order('ordem').order('nome').then(dados);
+  };
+  // Documentos principais (PDFs) das trilhas; com id, só os daquela trilha.
+  C.documentosTrilha = function (trilhaId) {
+    var q = A.cliente().from('trilha_documentos').select(CAMPOS_DOC);
+    if (trilhaId) q = q.eq('modulo_id', trilhaId);
     return q.order('ordem').order('nome').then(dados);
   };
   C.avisos = function () {
@@ -294,11 +301,14 @@
     lista.forEach(function (x) { aulas = aulas.concat(x.aulas); });
     return { trilhas: lista, aulas: aulas };
   };
-  C.rotuloTrilha = function (x) { return 'Trilha ' + x.numero; };
+  // "Trilha 1 · Curso" quando a trilha tem subtítulo; senão "Trilha 1".
+  C.rotuloTrilha = function (x) { return 'Trilha ' + x.numero + (x.trilha.subtitulo ? ' · ' + x.trilha.subtitulo : ''); };
   C.linkTrilha = function (t) { return CFG.rotas.trilha + '?id=' + encodeURIComponent(t.id); };
   C.capaTrilhaUrl = function (x) {
     return C.capaUrl(x.trilha.capa_path) || (x.aulas[0] ? C.capaAulaUrl(x.aulas[0], null) : '');
   };
+  // Capa em pé (2:3) para a fileira de trilhas do celular; sem ela, usa a deitada recortada.
+  C.capaVerticalUrl = function (x) { return C.capaUrl(x.trilha.capa_vertical_path) || C.capaTrilhaUrl(x); };
   // Texto curto (a descrição pode ter markdown simples)
   C.resumo = function (texto, max) {
     var t = String(texto || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`]/g, '').replace(/\s+/g, ' ').trim();

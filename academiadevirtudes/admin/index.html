@@ -8,17 +8,17 @@
 <meta name="theme-color" content="#FAF6EE">
 <title>Painel · Área do Aluno · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
-<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=14">
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=16">
 <script src="/academiadevirtudes/_app/config.js?v=5" defer></script>
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
 <script src="/academiadevirtudes/_app/auth.js?v=6" defer></script>
 <script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
-<script src="/academiadevirtudes/_app/conteudo.js?v=8" defer></script>
+<script src="/academiadevirtudes/_app/conteudo.js?v=10" defer></script>
 <script src="/academiadevirtudes/_app/campos.js?v=1" defer></script>
-<script src="/academiadevirtudes/admin/admin.js?v=4" defer></script>
+<script src="/academiadevirtudes/admin/admin.js?v=6" defer></script>
 <script src="/academiadevirtudes/admin/alunos.js?v=2" defer></script>
-<script src="/academiadevirtudes/admin/aulas.js?v=2" defer></script>
+<script src="/academiadevirtudes/admin/aulas.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/avisos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
@@ -260,8 +260,37 @@
       <h2 id="t-form-trilha" tabindex="-1">Nova trilha</h2>
       <input type="hidden" id="tr-id">
       <div class="ac-campo"><label for="tr-titulo">Nome</label><input class="ac-input" id="tr-titulo" maxlength="160" required aria-describedby="erro-tr-titulo"><p class="ac-erro-campo" id="erro-tr-titulo" hidden></p></div>
-      <div class="ac-campo"><label for="tr-descricao">Descrição (opcional)</label><textarea class="ac-input ac-textarea" id="tr-descricao" maxlength="600" rows="3"></textarea></div>
-      <div class="ac-campo"><label for="tr-capa">Capa (opcional; JPG, PNG ou WebP até 2 MB, deitada, 16:9, por exemplo 1280 × 720 px)</label><input class="ac-input" id="tr-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa"><p class="ac-ajuda" id="ajuda-tr-capa">Usada nas aulas da trilha que não têm capa própria. Deixe em branco para manter a atual.</p></div>
+      <div class="ac-campo"><label for="tr-subtitulo">Subtítulo (opcional; aparece como "Trilha 1 · Curso")</label><input class="ac-input" id="tr-subtitulo" maxlength="60" placeholder="Ex.: Curso"></div>
+      <div class="ac-campo"><label for="tr-descricao">Descrição curta (opcional; aparece na vitrine)</label><textarea class="ac-input ac-textarea" id="tr-descricao" maxlength="600" rows="3"></textarea></div>
+      <div class="ac-campo">
+        <label for="tr-introducao">Introdução da trilha (opcional; aparece na página da trilha)</label>
+        <textarea class="ac-input ac-textarea" id="tr-introducao" maxlength="12000" rows="8" aria-describedby="ajuda-tr-introducao"></textarea>
+        <p class="ac-ajuda" id="ajuda-tr-introducao">Formatação simples: ## título, **negrito**, *itálico*, - lista, &gt; citação, [link](https://…).</p>
+      </div>
+      <div class="ac-campo">
+        <label for="tr-video">Vídeo de introdução (opcional; link do YouTube)</label>
+        <input class="ac-input" id="tr-video" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" aria-describedby="erro-tr-video">
+        <p class="ac-erro-campo" id="erro-tr-video" hidden></p>
+        <label class="ac-check" for="tr-video-remover" id="campo-tr-video-remover" hidden><input type="checkbox" id="tr-video-remover"><span>Remover o vídeo de introdução</span></label>
+      </div>
+      <div class="ac-grade-2">
+        <div class="ac-campo"><label for="tr-capa">Capa deitada (16:9, ex. 1280 × 720 px; JPG, PNG ou WebP até 2 MB)</label><input class="ac-input" id="tr-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa"><p class="ac-ajuda" id="ajuda-tr-capa">Usada na página da trilha e nas aulas sem capa própria. Em branco, mantém a atual.</p></div>
+        <div class="ac-campo"><label for="tr-capa-vertical">Capa em pé (2:3, ex. 800 × 1200 px; até 2 MB)</label><input class="ac-input" id="tr-capa-vertical" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa-vertical"><p class="ac-ajuda" id="ajuda-tr-capa-vertical">Usada na fileira de trilhas do celular. Sem ela, a capa deitada é recortada.</p>
+          <label class="ac-check" for="tr-capa-vertical-remover" id="campo-tr-capa-vertical-remover" hidden><input type="checkbox" id="tr-capa-vertical-remover"><span>Remover a capa em pé</span></label></div>
+      </div>
+      <fieldset class="ac-campo">
+        <legend class="ac-rotulo">Documentos principais (PDFs da trilha, até 20 MB cada)</legend>
+        <div class="ac-soltar ac-soltar--menor" id="tr-soltar-docs">
+          <input class="ac-soltar__input" id="tr-docs" type="file" accept="application/pdf" multiple aria-describedby="erro-tr-docs">
+          <label class="ac-soltar__area" for="tr-docs"><strong>Arraste os PDFs aqui</strong><span>ou clique para escolher</span><small>Depois, dê um nome e uma descrição curta para cada um.</small></label>
+        </div>
+        <p class="ac-erro-campo" id="erro-tr-docs" hidden></p>
+        <ul class="ac-anexos-admin ac-docs-admin" id="tr-docs-lista"></ul>
+      </fieldset>
+      <div class="ac-envio" id="tr-envio" hidden>
+        <p class="ac-envio__texto" id="tr-envio-texto" aria-live="polite"></p>
+        <div class="ac-progresso__trilho" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="tr-envio-texto" id="tr-envio-trilho"><div class="ac-progresso__barra ac-pct-0" id="tr-envio-barra"></div></div>
+      </div>
       <div class="ac-linha-acoes">
         <button class="ac-btn" type="submit" id="btn-trilha">Salvar trilha</button>
         <button class="ac-btn ac-btn--contorno" type="button" data-fechar="form-trilha">Cancelar</button>
