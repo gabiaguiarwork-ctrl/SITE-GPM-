@@ -329,6 +329,28 @@ select 'conta excluída: o comentário com resposta vira "removido" e a resposta
        (select count(*)::text from public.comentarios where id = (select id from _ids where nome = 'resp_bruno2'));
 
 -- ---------------------------------------------------------------------
+-- Anônimo: a página pública de inscrição continua funcionando (evento_publico),
+-- e a conversa continua fechada para quem não está logado
+-- ---------------------------------------------------------------------
+reset role;
+select set_config('request.jwt.claims', '{"role":"anon"}', false);
+set role anon;
+do $$ begin
+  begin
+    perform * from public.evento_publico('nao-existe');
+    insert into _r values (default, 'anon continua executando public.evento_publico (inscrição pública)', 'executa', 'executa');
+  exception when insufficient_privilege then
+    insert into _r values (default, 'anon continua executando public.evento_publico (inscrição pública)', 'executa', 'sem permissão');
+  end;
+  begin
+    perform public.comentarios_contagem();
+    insert into _r values (default, 'anon não executa as funções da conversa', 'sem permissão', 'executa');
+  exception when insufficient_privilege then
+    insert into _r values (default, 'anon não executa as funções da conversa', 'sem permissão', 'sem permissão');
+  end;
+end $$;
+
+-- ---------------------------------------------------------------------
 -- Resultado e limpeza
 -- ---------------------------------------------------------------------
 reset role;

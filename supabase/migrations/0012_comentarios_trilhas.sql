@@ -491,7 +491,24 @@ as $$ select privado.admin_moderar_comentario(comentario, acao); $$;
 -- ---------------------------------------------------------------------
 -- Privilégios (mínimos)
 -- ---------------------------------------------------------------------
-revoke execute on all functions in schema privado from public, anon;
+-- Só as funções desta migration (NÃO usar "all functions in schema privado": isso tiraria do
+-- anon o privado.evento_publico, de que a página pública de inscrição depende).
+revoke execute on function privado.impedir_excluir_trilha_com_aulas()            from public, anon;
+revoke execute on function privado.material_visivel(text)                        from public, anon;
+revoke execute on function privado.auditar_documento_trilha()                    from public, anon;
+revoke execute on function privado.nome_exibicao(uuid)                           from public, anon;
+revoke execute on function privado.pode_conversar(uuid)                          from public, anon;
+revoke execute on function privado.comentarios_listar(uuid)                      from public, anon;
+revoke execute on function privado.comentarios_contagem()                        from public, anon;
+revoke execute on function privado.comentario_publicar(uuid, text, uuid)         from public, anon;
+revoke execute on function privado.comentario_editar(uuid, text)                 from public, anon;
+revoke execute on function privado.comentario_remover(uuid)                      from public, anon;
+revoke execute on function privado.comentario_apagar(uuid)                       from public, anon;
+revoke execute on function privado.comentario_denunciar(uuid, text)              from public, anon;
+revoke execute on function privado.admin_moderar_comentario(uuid, text)          from public, anon;
+revoke execute on function privado.apagar_comentarios_do_perfil()                from public, anon;
+-- Garantia (caso uma versão anterior desta migration já tenha rodado): a inscrição pública continua.
+grant execute on function privado.evento_publico(text) to anon, authenticated, service_role;
 revoke execute on function privado.impedir_excluir_trilha_com_aulas() from authenticated;
 revoke execute on function privado.auditar_documento_trilha()         from authenticated;
 revoke execute on function privado.apagar_comentarios_do_perfil()     from authenticated;
