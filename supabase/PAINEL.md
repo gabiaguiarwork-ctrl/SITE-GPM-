@@ -86,9 +86,11 @@ Se o SMTP for a caixa da Hostinger, confira o limite diário dela: num lançamen
 | Modelo no painel | Assunto | Arquivo |
 |---|---|---|
 | Invite user | Seu acesso à Área do Aluno · Academia de Virtudes | `supabase/templates/convite.html` |
-| Reset password | Criar nova senha · Academia de Virtudes | `supabase/templates/recuperacao.html` |
+| Reset password | Criar sua senha · Academia de Virtudes | `supabase/templates/recuperacao.html` |
 | Confirm signup | Confirme seu e-mail · Academia de Virtudes | `supabase/templates/confirmacao.html` (**novo**: o link agora abre `/academiadevirtudes/confirmar/`; cole de novo) |
 | Change email address | Confirme o novo e-mail · Academia de Virtudes | `supabase/templates/troca-de-email.html` |
+
+**Convite sem link que expira (30/11/2026).** O e-mail de convite não leva mais link de uso único (ele valia 1 hora e antivírus de e-mail corporativo às vezes o "gastava" antes da pessoa clicar, e ela via "Link expirado"). Agora o convite explica 3 passos e o botão abre `/academiadevirtudes/entrar/?primeiro-acesso=1`: a pessoa digita o e-mail e recebe na hora o e-mail "Criar sua senha" (modelo Reset password), que vale 1 hora. Ao trocar os modelos, cole **os dois** (Invite user e Reset password) e mude o assunto do Reset password.
 
 Os links usam `{{ .SiteURL }}/academiadevirtudes/redefinir-senha/?token_hash=…&type=…`. Por isso o link do e-mail sempre abre o site publicado (não o localhost). Para testar no computador, troque `https://gpmintegracao.com.br` por `http://localhost:5500` no endereço do link antes de abrir.
 

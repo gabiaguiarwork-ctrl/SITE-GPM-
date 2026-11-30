@@ -113,6 +113,7 @@ Não usados mais no site: `xaeeyrdb` (lista prioritária do Encontro 2) e `mnppz
 
 - O cadastro aberto acabou: `/academiadevirtudes/cadastro/` só leva para `/academiadevirtudes/colaborador/`, onde a pessoa pede acesso (nome, WhatsApp, e-mail, empresa e motivo; vai para o Formspree `xoedlyqp` com o assunto "Pedido de acesso"). O pedido não cria conta. A equipe aprova e convida pelo painel (aba Alunos).
 - No Supabase, "Allow new users to sign up" precisa ficar **desligado** (só o convite cria conta).
+- Convite sem link de uso único (30/11/2026): o e-mail de convite (`supabase/templates/convite.html`) explica 3 passos e leva a `/academiadevirtudes/entrar/?primeiro-acesso=1`, que é o "Esqueci minha senha" com textos de primeiro acesso; a pessoa recebe na hora o e-mail "Criar sua senha" (`recuperacao.html`). Motivo: o link do convite expirava (1 hora) ou era consumido por antivírus de e-mail.
 
 ### Cadastro aberto (histórico, 11/2026 a 25/11/2026)
 

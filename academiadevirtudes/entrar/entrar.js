@@ -91,7 +91,9 @@
     AC.ocupado(btn, true, 'Enviando…');
     A.pedirNovaSenha(email.value, token)
       .then(function () {
-        AC.mensagem(msg, 'Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.', 'ok');
+        AC.mensagem(msg, primeiroAcesso
+          ? 'Pronto. Se este e-mail recebeu o convite, chega em instantes uma mensagem "Criar sua senha". Abra e clique no botão (vale por 1 hora). Não chegou? Veja o spam ou envie de novo.'
+          : 'Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.', 'ok');
       })
       .catch(function (err) { erro(A.mensagemErro(err)); })
       .then(function () {
@@ -99,6 +101,19 @@
         AC.ocupado(btn, false);
       });
   });
+
+  /* ---------- Primeiro acesso (link do e-mail de convite: ?primeiro-acesso=1) ----------
+     O convite não traz mais link de uso único (expirava ou era "gasto" por antivírus de e-mail):
+     a pessoa digita o e-mail e recebe na hora o link para criar a senha (o mesmo fluxo de
+     "Esqueci minha senha", com textos de primeiro acesso). */
+  var primeiroAcesso = false;
+  function modoPrimeiroAcesso() {
+    primeiroAcesso = true;
+    $('#t-esqueci').textContent = 'Primeiro acesso';
+    $('#sub-esqueci').textContent = 'Digite o e-mail em que você recebeu o convite. Enviamos na hora um link para você criar sua senha.';
+    $('#btn-esqueci').textContent = 'Enviar link para criar minha senha';
+    document.title = 'Primeiro acesso · Área do Aluno · Academia de Virtudes';
+  }
 
   /* ---------- Código do autenticador ---------- */
   $('#codigo').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); });
@@ -144,9 +159,12 @@
 
   A.sessao().then(function (sessao) {
     if (sessao) return continuar();
-    mostrar(AC.parametro('esqueci') === '1' ? 'esqueci' : 'entrar');
+    var primeiro = AC.parametro('primeiro-acesso') === '1';
+    if (primeiro) modoPrimeiroAcesso();
+    var esqueci = primeiro || AC.parametro('esqueci') === '1';
+    mostrar(esqueci ? 'esqueci' : 'entrar');
     iniciarCaptchaEntrar();
-    if (AC.parametro('esqueci') === '1') iniciarCaptchaEsqueci();
+    if (esqueci) iniciarCaptchaEsqueci();
   }).catch(function (err) {
     mostrar('entrar');
     iniciarCaptchaEntrar();

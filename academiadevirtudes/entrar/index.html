@@ -14,7 +14,7 @@
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
 <script src="/academiadevirtudes/_app/auth.js?v=7" defer></script>
-<script src="/academiadevirtudes/entrar/entrar.js?v=2" defer></script>
+<script src="/academiadevirtudes/entrar/entrar.js?v=3" defer></script>
 </head>
 <body>
 <div class="ac-loader" role="status">Carregando…</div>
@@ -59,7 +59,7 @@
       <!-- Esqueci minha senha -->
       <section id="painel-esqueci" aria-labelledby="t-esqueci" hidden>
         <h1 id="t-esqueci">Esqueci minha senha</h1>
-        <p class="ac-sub">Informe o e-mail do seu acesso. Se ele estiver cadastrado, você recebe um link para criar uma nova senha.</p>
+        <p class="ac-sub" id="sub-esqueci">Informe o e-mail do seu acesso. Se ele estiver cadastrado, você recebe um link para criar uma nova senha.</p>
         <form id="form-esqueci" novalidate>
           <div class="ac-campo">
             <label for="email-esqueci">E-mail</label>
