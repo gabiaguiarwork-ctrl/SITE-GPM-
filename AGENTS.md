@@ -40,7 +40,7 @@ Leia antes de alterar qualquer arquivo deste repositório.
 Início · Sobre ▾ (Nossa Tese, Mentoria Nexialista) · Unidades · Metodologia · Contato · Trabalhe conosco · Academia de Virtudes.
 "Trabalhe conosco" (desde 26/11/2026) leva a `/trabalheconosco/`: página com as vagas abertas (desde 26/11/2026: "Tecnologia nas Forças Armadas" e "Tecnologia e marketing"), cada uma com o botão "Quero me candidatar" (`mailto:rh@gpmintegracao.com.br` com o nome da vaga no assunto). Para tirar ou trocar uma vaga, edite o `<article class="vaga">` correspondente em `trabalheconosco/index.html`. Também está no rodapé, logo depois de "Contato". Com esse item, o menu fica mais justo entre 1201 e 1366 px (espaços e letra menores; na Academia, só o logo sem o texto "GRUPO GPM" até 1320 px).
 "Academia de Virtudes" no menu é só o nome, sem o símbolo, na mesma cor dos outros itens (desde 25/11/2026).
-À direita do menu: o botão dourado (pequeno, cantos de 8 px) e, ao lado, o botão vazado branco "Sou colaborador", que leva a `/academiadevirtudes/colaborador/` (página que explica que a plataforma é só para colaboradores do Grupo GPM e pessoas aprovadas, com o pedido de acesso e o link para o login). No celular, o botão dourado some e o "Sou colaborador" fica ao lado do hambúrguer.
+À direita do menu: o botão dourado (pequeno, cantos de 8 px) e, ao lado, o botão vazado branco "Sou colaborador", que leva a `/academiadevirtudes/colaborador/` (página que explica que a plataforma é só para colaboradores do Grupo GPM, com os 3 passos de acesso e os botões "Entrar na plataforma" e "Primeiro acesso: criar minha senha"; sem formulário desde 08/12/2026). No celular, o botão dourado some e o "Sou colaborador" fica ao lado do hambúrguer.
 Só nas páginas da Academia (`academiadevirtudes/index.html` e `colaborador/`), "Academia de Virtudes ▾" abre "A Academia" e "Sou colaborador". As outras páginas continuam com o link simples. A página da Academia não tem mais a faixa do playbook no topo.
 O menu vira hambúrguer abaixo de 1200 px (na home, o menu completo some abaixo de 1200 px e o botão "Como se tornar um Nexialista" continua até 768 px).
 
@@ -111,7 +111,7 @@ Não usados mais no site: `xaeeyrdb` (lista prioritária do Encontro 2) e `mnppz
 
 ### Acesso só por aprovação (decisão da GPM, 25/11/2026)
 
-- O cadastro aberto acabou: `/academiadevirtudes/cadastro/` só leva para `/academiadevirtudes/colaborador/`, onde a pessoa pede acesso (nome, WhatsApp, e-mail, empresa e motivo; vai para o Formspree `xoedlyqp` com o assunto "Pedido de acesso"). O pedido não cria conta. A equipe aprova e convida pelo painel (aba Alunos).
+- O cadastro aberto acabou: `/academiadevirtudes/cadastro/` só leva para `/academiadevirtudes/colaborador/`. Desde 08/12/2026 essa página **não tem formulário de pedido de acesso**: a plataforma é só para colaboradores; a equipe cadastra o e-mail pelo painel (aba Alunos) e a pessoa cria a senha em `/entrar/?primeiro-acesso=1` (antes, 25/11 a 08/12, havia um pedido de acesso pelo Formspree `xoedlyqp`).
 - No Supabase, "Allow new users to sign up" precisa ficar **desligado** (só o convite cria conta).
 - Convite sem link de uso único (30/11/2026): o e-mail de convite (`supabase/templates/convite.html`) explica 3 passos e leva a `/academiadevirtudes/entrar/?primeiro-acesso=1`, que é o "Esqueci minha senha" com textos de primeiro acesso; a pessoa recebe na hora o e-mail "Criar sua senha" (`recuperacao.html`). Motivo: o link do convite expirava (1 hora) ou era consumido por antivírus de e-mail.
 

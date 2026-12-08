@@ -1,10 +1,9 @@
 <!doctype html>
 <!--
-  ACADEMIA DE VIRTUDES · SOU COLABORADOR (25/11/2026)
-  A plataforma é só para colaboradores do Grupo GPM e pessoas aprovadas. Aqui a pessoa pede acesso (mini cadastro)
-  ou, se já é aluna, vai para o login. O pedido não cria conta: a equipe aprova e convida pelo painel.
-  Sem CSS/JS inline: colaborador.css e colaborador.js. Cabeçalhos de segurança no .htaccess desta pasta.
-  ?teste simula o envio.
+  ACADEMIA DE VIRTUDES · SOU COLABORADOR (25/11/2026; sem pedido de acesso desde 08/12/2026)
+  A plataforma é só para colaboradores do Grupo GPM. Não há formulário: a equipe cadastra o e-mail
+  pelo painel (aba Alunos) e a pessoa cria a senha em /entrar/?primeiro-acesso=1.
+  Sem CSS/JS inline: colaborador.css e colaborador.js (só o menu do celular). Cabeçalhos no .htaccess desta pasta.
 -->
 <html lang="pt-BR">
 <head>
@@ -15,8 +14,8 @@
 <title>Sou colaborador · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
 <link rel="stylesheet" href="/academiadevirtudes/_publico/academia.css?v=10">
-<link rel="stylesheet" href="/academiadevirtudes/colaborador/colaborador.css?v=3">
-<script src="/academiadevirtudes/colaborador/colaborador.js?v=1" defer></script>
+<link rel="stylesheet" href="/academiadevirtudes/colaborador/colaborador.css?v=4">
+<script src="/academiadevirtudes/colaborador/colaborador.js?v=2" defer></script>
 </head>
 <body>
 
@@ -74,51 +73,22 @@
       <div class="co-intro">
         <p class="av-olho">Sou colaborador</p>
         <h1 class="av-titulo co-titulo" id="co-titulo">Um espaço reservado aos colaboradores do Grupo GPM</h1>
-        <p class="av-texto">A plataforma da Academia de Virtudes reúne as aulas e os materiais dos encontros. O acesso é exclusivo para colaboradores do Grupo GPM e para pessoas aprovadas pela nossa equipe.</p>
-        <p class="av-texto">Quer fazer parte? Conte um pouco sobre você no formulário. A equipe analisa cada pedido e responde pelo e-mail ou pelo WhatsApp.</p>
+        <p class="av-texto">A plataforma da Academia de Virtudes reúne as aulas, as trilhas e os materiais da Academia. O acesso é exclusivo para colaboradores do Grupo GPM.</p>
+        <p class="av-texto">Não há cadastro aberto: a equipe do Grupo GPM libera o acesso de cada colaborador pelo e-mail.</p>
       </div>
-
       <div class="co-cartao">
-        <form id="co-form" novalidate>
-          <h2 class="co-cartao__titulo">Quero fazer parte</h2>
-          <p class="co-cartao__sub">Leva menos de um minuto.</p>
-          <input class="av-sr" type="text" name="_gotcha" id="co-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-          <label class="co-rotulo" for="co-nome">Nome completo</label>
-          <input class="co-campo" id="co-nome" name="nome" type="text" autocomplete="name" maxlength="120" required>
-
-          <label class="co-rotulo" for="co-whatsapp">WhatsApp</label>
-          <input class="co-campo" id="co-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(21) 99999-9999" required>
-
-          <label class="co-rotulo" for="co-email">E-mail</label>
-          <input class="co-campo" id="co-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="160" placeholder="nome@empresa.com.br" required>
-
-          <label class="co-rotulo" for="co-empresa">Empresa em que você trabalha</label>
-          <input class="co-campo" id="co-empresa" name="empresa" type="text" autocomplete="organization" maxlength="120" required>
-
-          <label class="co-rotulo" for="co-motivo">Por que você quer fazer parte da Academia de Virtudes?</label>
-          <textarea class="co-campo co-campo--texto" id="co-motivo" name="motivo" rows="4" maxlength="600" required></textarea>
-
-          <label class="co-check" for="co-consent"><input type="checkbox" id="co-consent" name="consentimento"><span>Concordo com o uso dos meus dados para a análise deste pedido. <a href="/politica-privacidade.html" target="_blank" rel="noopener noreferrer">Política de privacidade</a>.</span></label>
-
-          <p class="co-erro" id="co-erro" role="alert"></p>
-          <button class="av-btn co-enviar" type="submit" id="co-enviar">Enviar pedido</button>
-        </form>
-
-        <div class="co-ok" id="co-ok" hidden tabindex="-1">
-          <p class="av-olho">Pedido recebido</p>
-          <h2 class="co-cartao__titulo">Obrigado, <span id="co-ok-nome">tudo certo</span>.</h2>
-          <p class="co-cartao__sub">A equipe do Grupo GPM vai analisar o seu pedido e responder pelo e-mail ou pelo WhatsApp que você informou.</p>
-          <a class="av-btn av-btn--vazado" href="/academiadevirtudes/">Conhecer a Academia</a>
+        <h2 class="co-cartao__titulo">Como acessar</h2>
+        <ol class="co-passos">
+          <li><strong>A equipe do Grupo GPM cadastra o seu e-mail.</strong> Você recebe um convite da Academia de Virtudes.</li>
+          <li><strong>Crie a sua senha.</strong> Clique em "Criar minha senha", digite o seu e-mail e abra a mensagem que chega na hora.</li>
+          <li><strong>Pronto.</strong> Depois, é só entrar com o seu e-mail e a sua senha.</li>
+        </ol>
+        <div class="co-botoes">
+          <a class="av-btn" href="/academiadevirtudes/entrar/">Entrar na plataforma</a>
+          <a class="av-btn av-btn--vazado" href="/academiadevirtudes/entrar/?primeiro-acesso=1">Primeiro acesso: criar minha senha</a>
         </div>
+        <p class="co-nota">Esqueceu a senha? Use "Criar minha senha" do mesmo jeito. Não recebeu o convite? Fale com o seu gestor ou com a equipe do Grupo GPM.</p>
       </div>
-
-      <div class="co-aluno">
-        <p class="co-aluno__titulo">Já é aluno da plataforma?</p>
-        <p class="co-aluno__texto">Entre com o seu e-mail e a sua senha.</p>
-        <a class="av-btn" href="/academiadevirtudes/entrar/">Entrar na plataforma</a>
-      </div>
-
     </div>
   </section>
 </main>
