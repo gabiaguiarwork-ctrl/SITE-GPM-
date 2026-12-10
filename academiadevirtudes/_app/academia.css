@@ -1143,3 +1143,11 @@ p.in-evento-info { margin: -6px 0 16px; line-height: 1.5; }
   .ac-topo__marca img { width: 28px; height: 28px; flex-shrink: 0; }
   .ac-topo__marca span { font-size: 19px; }
 }
+
+/* Painel · Inscrições · Link da recepção (0015) */
+.in-recepcao { margin-top: 12px; }
+.in-recepcao:focus { outline: none; }
+.in-rc-novo { margin-top: 16px; padding: 14px; border: 1px solid var(--linha); border-radius: 10px; background: var(--suave); }
+.in-rc-novo .ac-input { font-size: 14px; }
+.in-rc-titulo { margin: 22px 0 8px; font-size: 18px; }
+.in-rc-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }

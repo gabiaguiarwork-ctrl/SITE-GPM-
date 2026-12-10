@@ -14,6 +14,14 @@
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
+-- Limite de envios: a regra da 0009 só aceitava 'inscricao' e 'presenca'.
+-- (A 0015 repete este ajuste, com 'checkin' também.)
+-- ---------------------------------------------------------------------
+alter table privado.limites_envio drop constraint if exists limites_envio_acao_check;
+alter table privado.limites_envio add constraint limites_envio_acao_check
+  check (acao in ('inscricao', 'presenca', 'avaliacao_avaliacao', 'avaliacao_pre_inscricao', 'checkin'));
+
+-- ---------------------------------------------------------------------
 -- Tabelas
 -- ---------------------------------------------------------------------
 create table if not exists public.avaliacoes_academia (

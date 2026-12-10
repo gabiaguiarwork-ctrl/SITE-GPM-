@@ -9,7 +9,7 @@
 <title>Painel · Área do Aluno · Academia de Virtudes</title>
 <link rel="icon" type="image/png" href="/assets/logo-alfa.png">
 <script src="/academiadevirtudes/_app/tema.js?v=2"></script>
-<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=21">
+<link rel="stylesheet" href="/academiadevirtudes/_app/academia.css?v=22">
 <script src="/academiadevirtudes/_app/config.js?v=8" defer></script>
 <script src="/academiadevirtudes/_app/vendor/supabase-2.119.0.js" defer></script>
 <script src="/academiadevirtudes/_app/academia.js?v=1" defer></script>
@@ -24,7 +24,7 @@
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
 <script src="/academiadevirtudes/admin/biblioteca.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
-<script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
+<script src="/academiadevirtudes/admin/inscricoes.js?v=3" defer></script>
 <script src="/academiadevirtudes/admin/avaliacoes.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/iniciar.js?v=1" defer></script>
 </head>
@@ -416,9 +416,36 @@
         <button class="ac-btn ac-btn--contorno" type="button" id="in-editar-evento">Editar evento</button>
         <button class="ac-btn ac-btn--contorno" type="button" id="in-novo-evento">Novo evento</button>
         <button class="ac-btn" type="button" id="in-abrir-checkin">Modo check-in</button>
+        <button class="ac-btn ac-btn--contorno" type="button" id="in-abrir-recepcao">Link da recepção</button>
       </div>
     </div>
     <p class="ac-meta in-evento-info" id="in-evento-info"></p>
+
+    <section class="ac-secao in-recepcao" id="in-recepcao" hidden aria-labelledby="t-in-recepcao" tabindex="-1">
+      <h2 id="t-in-recepcao">Link da recepção</h2>
+      <p class="ac-sub">Para quem fica no check-in do encontro, sem login: mostra o nome, a empresa, o final do WhatsApp e o tamanho da fralda de cada inscrito, e marca a chegada e a fralda entregue (aparece aqui no painel). Não mostra e-mail nem WhatsApp completo. Vale até 12 horas depois do fim do evento. Envie só para quem vai trabalhar na recepção.</p>
+      <div class="ac-campo">
+        <label for="in-rc-rotulo">Para quem é o link</label>
+        <input class="ac-input" id="in-rc-rotulo" type="text" maxlength="60" value="Recepção" autocomplete="off">
+      </div>
+      <div class="ac-linha-acoes">
+        <button class="ac-btn" type="button" id="in-rc-criar">Criar link</button>
+        <button class="ac-btn ac-btn--contorno" type="button" id="in-rc-fechar">Fechar</button>
+      </div>
+      <div class="in-rc-novo" id="in-rc-novo" hidden>
+        <div class="ac-campo">
+          <label for="in-rc-link">Link criado (ele só aparece agora: copie antes de fechar)</label>
+          <input class="ac-input" id="in-rc-link" type="text" readonly>
+        </div>
+        <div class="ac-linha-acoes">
+          <button class="ac-btn" type="button" id="in-rc-copiar">Copiar link</button>
+          <a class="ac-btn ac-btn--contorno" id="in-rc-whats" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+          <a class="ac-btn ac-btn--contorno" id="in-rc-abrir" href="/academiadevirtudes/recepcao/" target="_blank" rel="noopener noreferrer">Abrir a página</a>
+        </div>
+      </div>
+      <h3 class="in-rc-titulo">Links deste evento</h3>
+      <ul class="ac-lista ac-lista--admin" id="in-rc-lista"></ul>
+    </section>
 
     <form class="ac-secao ac-formulario" id="form-evento" novalidate hidden>
       <h2 id="t-form-evento">Editar evento</h2>

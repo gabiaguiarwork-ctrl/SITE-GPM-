@@ -1,0 +1,80 @@
+<!doctype html>
+<!--
+  ACADEMIA DE VIRTUDES · CHECK-IN DA RECEPÇÃO (Encontro 3, 11/12/2026; migration 0015)
+  Endereço: /academiadevirtudes/recepcao/#t=TOKEN  (link criado no painel: aba Inscrições → "Link da recepção")
+  - Lista todas as inscrições do evento (menos as canceladas): marcar "Chegou" e "Fralda entregue",
+    do titular e do acompanhante. Tudo fica salvo no portal na hora e aparece no painel.
+  - O token vem depois do "#": não chega ao servidor do site. Sai da barra de endereços ao ser lido
+    e fica só na aba aberta (sessionStorage), para a página continuar funcionando se for recarregada.
+  - Fala só com a Edge Function "checkin" (Supabase). A recepção não vê e-mail nem WhatsApp completo.
+  - Sem CSS/JS inline (recepcao.css, recepcao.js); cabeçalhos de segurança no .htaccess desta pasta.
+  - ?teste simula tudo sem falar com o servidor.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FAF6EE">
+<title>Check-in · Academia de Virtudes</title>
+<link rel="icon" type="image/png" href="/assets/logo-alfa.png">
+<link rel="stylesheet" href="/academiadevirtudes/recepcao/recepcao.css?v=1">
+<script src="/academiadevirtudes/_app/config.js?v=8" defer></script>
+<script src="/academiadevirtudes/recepcao/recepcao.js?v=1" defer></script>
+</head>
+<body>
+<p class="rc-teste" id="aviso-teste" hidden>Modo de teste · nada é salvo</p>
+
+<!-- Carregando / link inválido -->
+<main class="rc-aviso" id="tela-carregando" aria-live="polite">
+  <img src="/assets/academia/av-horizontal-dourado.svg" alt="Academia de Virtudes" width="150" height="59">
+  <p>Carregando a lista…</p>
+</main>
+<main class="rc-aviso" id="tela-invalido" hidden tabindex="-1">
+  <img src="/assets/academia/av-horizontal-dourado.svg" alt="Academia de Virtudes" width="150" height="59">
+  <h1>Este link de check-in não está ativo.</h1>
+  <p>Ele pode ter vencido ou sido trocado. Peça um link novo para a equipe da Academia.</p>
+</main>
+
+<!-- Check-in -->
+<div id="tela-lista" hidden>
+  <header class="rc-topo">
+    <div class="rc-topo__linha">
+      <div>
+        <p class="rc-olho">Check-in · Academia de Virtudes</p>
+        <h1 id="ev-titulo">Encontro</h1>
+        <p class="rc-sub" id="ev-data"></p>
+      </div>
+      <button class="rc-btn-leve" type="button" id="atualizar">Atualizar</button>
+    </div>
+    <dl class="rc-numeros" aria-live="polite">
+      <div><dt>Chegaram</dt><dd id="n-chegaram">0</dd></div>
+      <div><dt>Faltam</dt><dd id="n-faltam">0</dd></div>
+      <div><dt>Fraldas entregues</dt><dd id="n-fraldas">0</dd></div>
+    </dl>
+  </header>
+  <div class="rc-fixo">
+    <div class="rc-busca">
+      <label for="busca">Buscar pelo nome</label>
+      <input id="busca" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Digite parte do nome ou da empresa">
+    </div>
+    <div class="rc-filtros" role="group" aria-label="Mostrar">
+      <button type="button" class="rc-filtro" data-filtro="todos" aria-pressed="true">Todos</button>
+      <button type="button" class="rc-filtro" data-filtro="faltam" aria-pressed="false">Faltam chegar</button>
+      <button type="button" class="rc-filtro" data-filtro="chegaram" aria-pressed="false">Chegaram</button>
+      <button type="button" class="rc-filtro" data-filtro="fralda" aria-pressed="false">Chegou sem fralda</button>
+    </div>
+  </div>
+
+  <main class="rc-conteudo">
+    <p class="rc-contagem" id="contagem" aria-live="polite"></p>
+    <ul class="rc-lista" id="lista"></ul>
+    <p class="rc-vazio" id="vazio" hidden>Ninguém encontrado. Confira a grafia ou busque pela empresa.</p>
+    <p class="rc-rodape" id="rodape"></p>
+  </main>
+</div>
+
+<div class="rc-toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

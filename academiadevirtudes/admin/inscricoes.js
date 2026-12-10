@@ -104,6 +104,8 @@
     $('#in-conteudo').hidden = !e;
     $('#in-editar-evento').disabled = !e;
     $('#in-abrir-checkin').disabled = !e;
+    $('#in-abrir-recepcao').disabled = !e;
+    if (!$('#in-recepcao').hidden) { $('#in-rc-novo').hidden = true; $('#in-rc-link').value = ''; listarLinksRecepcao(); }
     infoEvento();
     if (!e) { AC.texto($('#in-evento-info'), 'Crie o primeiro evento em "Novo evento".'); return Promise.resolve(); }
     return Promise.all([
@@ -528,7 +530,7 @@
     visiveis.forEach(function (i) {
       var info = h('div', { class: 'in-ck__info' },
         h('strong', { class: 'in-ck__nome' }, i.nome),
-        h('span', { class: 'in-ck__meta' }, 'Fralda ' + (i.doacao_tamanho || '—')),
+        h('span', { class: 'in-ck__meta' }, 'Fralda ' + (i.doacao_tamanho || '—') + (i.fralda_entregue_em ? ' · entregue ✓' : '')),
         h('span', { class: 'in-selos' },
           i.status === 'lista_espera' ? selo('Lista de espera', 'in-selo--espera') : null,
           i.confirmacao === 'nao_vai' ? selo('Disse que não vai', 'in-selo--naovai') : null));
@@ -539,10 +541,87 @@
           h('div', { class: 'in-ck__info' },
             h('span', { class: 'in-ck__rotulo' }, 'Acompanhante de ' + primeiroNome(i.nome)),
             h('strong', { class: 'in-ck__nome' }, i.acompanhante_nome),
-            h('span', { class: 'in-ck__meta' }, 'Fralda ' + (i.acompanhante_doacao_tamanho || '—'))),
+            h('span', { class: 'in-ck__meta' }, 'Fralda ' + (i.acompanhante_doacao_tamanho || '—') + (i.acompanhante_fralda_entregue_em ? ' · entregue ✓' : ''))),
           botaoChegou(i, 'acompanhante_checkin_em', i.acompanhante_nome)));
       }
     });
+  }
+
+  /* ================= Link da recepção (check-in sem login; migration 0015) ================= */
+  function linkRecepcao(token) { return SITE + '/academiadevirtudes/recepcao/#t=' + token; }
+  function abrirRecepcao() {
+    if (!evento()) return;
+    $('#in-recepcao').hidden = false;
+    $('#in-rc-novo').hidden = true;
+    $('#in-rc-link').value = '';
+    $('#in-recepcao').focus();
+    listarLinksRecepcao();
+  }
+  function fecharRecepcao() {
+    $('#in-recepcao').hidden = true;
+    $('#in-rc-link').value = '';
+    $('#in-abrir-recepcao').focus();
+  }
+  function listarLinksRecepcao() {
+    var e = evento(), ul = AC.limpar($('#in-rc-lista'));
+    if (!e) return Promise.resolve();
+    return sb().from('checkin_links').select('id, rotulo, criado_em, expira_em, revogado_em, usado_em')
+      .eq('evento_id', e.id).order('criado_em', { ascending: false }).then(function (r) {
+        if (r.error && /PGRST205|42P01/.test(r.error.code || '')) { ul.appendChild(h('li', { class: 'ac-meta' }, 'Falta rodar a migration 0015 no Supabase.')); return; }
+        var links = ok(r) || [];
+        if (!links.length) { ul.appendChild(h('li', { class: 'ac-meta' }, 'Nenhum link criado para este evento.')); return; }
+        links.forEach(function (l) {
+          var ativo = !l.revogado_em && new Date(l.expira_em) > new Date();
+          var estado = l.revogado_em ? 'desativado em ' + dataHora(l.revogado_em, true) : (ativo ? 'ativo até ' + dataHora(l.expira_em, true) : 'vencido');
+          var li = h('li', { class: 'in-rc-item' },
+            h('span', null, h('strong', null, l.rotulo), ' · criado em ' + dataHora(l.criado_em, true) + ' · ' + estado +
+              (l.usado_em ? ' · último uso ' + dataHora(l.usado_em, true) : ' · ainda não usado')));
+          if (ativo) {
+            var b = h('button', { type: 'button', class: 'ac-btn ac-btn--contorno ac-btn--mini' }, 'Desativar');
+            b.addEventListener('click', function () {
+              if (!ADM.confirmar('Desativar o link "' + l.rotulo + '"? Quem estiver com ele aberto perde o acesso na hora.')) return;
+              AC.ocupado(b, true, 'Desativando…');
+              sb().rpc('admin_checkin_link_revogar', { link: l.id }).then(ok).then(function () {
+                ADM.msg('Link desativado.', 'ok');
+                listarLinksRecepcao();
+              }).catch(function (err) { AC.ocupado(b, false); falha(err); });
+            });
+            li.appendChild(b);
+          }
+          ul.appendChild(li);
+        });
+      }).catch(falha);
+  }
+  function criarLinkRecepcao() {
+    var e = evento(), botao = $('#in-rc-criar');
+    if (!e) return;
+    var rotulo = $('#in-rc-rotulo').value.trim() || 'Recepção';
+    if (!ADM.confirmar('Criar o link de check-in "' + rotulo + '" para ' + e.titulo + '? Quem tiver o link vê a lista de inscritos até 12 horas depois do fim do evento.')) return;
+    AC.ocupado(botao, true, 'Criando…');
+    sb().rpc('admin_checkin_link_criar', { evento: e.id, rotulo: rotulo }).then(ok).then(function (r) {
+      AC.ocupado(botao, false);
+      var link = linkRecepcao(r.token);
+      $('#in-rc-link').value = link;
+      $('#in-rc-whats').href = 'https://wa.me/?text=' + encodeURIComponent('Link do check-in · ' + e.titulo + ': ' + link);
+      $('#in-rc-abrir').href = link;
+      $('#in-rc-novo').hidden = false;
+      $('#in-rc-link').focus();
+      $('#in-rc-link').select();
+      listarLinksRecepcao();
+    }).catch(function (err) {
+      AC.ocupado(botao, false);
+      if (err && /evento_encerrado/.test(err.hint || '')) ADM.msg('Este evento já terminou: não dá para criar link de check-in.', 'erro');
+      else if (err && /PGRST202|42883/.test(err.code || '')) ADM.msg('Falta rodar a migration 0015 no Supabase.', 'erro');
+      else falha(err);
+    });
+  }
+  function copiarLinkRecepcao() {
+    var v = $('#in-rc-link').value;
+    if (!v) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(function () { ADM.msg('Link copiado.', 'ok'); },
+        function () { $('#in-rc-link').select(); ADM.msg('Não foi possível copiar. O link está selecionado: use Ctrl+C.', 'erro'); });
+    } else { $('#in-rc-link').select(); ADM.msg('O link está selecionado: use Ctrl+C.', 'info'); }
   }
 
   /* ================= CSV ================= */
@@ -557,14 +636,15 @@
     if (modelo === 'completo') {
       linhas = [['Nome', 'WhatsApp', 'E-mail', 'Empresa', 'Cargo', 'Equipe GPM', 'Quem convidou', 'Encontros anteriores', 'Perfil diante da IA',
         'Status', 'Confirmação', 'Respondeu em', 'Acompanhante', 'WhatsApp do acompanhante', 'Fralda (titular)', 'Fralda (acompanhante)',
-        'Check-in', 'Check-in do acompanhante', 'E-mail de confirmação', 'Envios do formulário', 'Aceita comunicações', 'Inscrito em',
+        'Check-in', 'Check-in do acompanhante', 'Fralda entregue (titular)', 'Fralda entregue (acompanhante)', 'E-mail de confirmação', 'Envios do formulário', 'Aceita comunicações', 'Inscrito em',
         'Possível repetido', 'Link de presença', 'Observações']];
       inscricoes.forEach(function (i) {
         linhas.push([i.nome, telefone(i.whatsapp), i.email, i.empresa, i.cargo, i.equipe_gpm ? 'Sim' : 'Não', i.convidado_por || '',
           (i.participou || []).join(', '), i.perfil_ia || '', ROT_STATUS[i.status] || i.status, ROT_CONF[i.confirmacao] || i.confirmacao,
           i.confirmado_em ? dataHora(i.confirmado_em, true) : '', i.acompanhante ? i.acompanhante_nome : '', i.acompanhante ? telefone(i.acompanhante_whatsapp) : '',
           i.doacao_tamanho || '', i.acompanhante ? i.acompanhante_doacao_tamanho || '' : '', i.checkin_em ? dataHora(i.checkin_em, true) : '',
-          i.acompanhante_checkin_em ? dataHora(i.acompanhante_checkin_em, true) : '', ROT_EMAIL[i.email_confirmacao_status] || '', i.envios,
+          i.acompanhante_checkin_em ? dataHora(i.acompanhante_checkin_em, true) : '',
+          i.fralda_entregue_em ? dataHora(i.fralda_entregue_em, true) : '', i.acompanhante && i.acompanhante_fralda_entregue_em ? dataHora(i.acompanhante_fralda_entregue_em, true) : '', ROT_EMAIL[i.email_confirmacao_status] || '', i.envios,
           i.aceite_comunicacoes ? 'Sim' : 'Não', dataHora(i.criado_em, true), i.possivel_repetido ? 'Sim' : '', linkPresenca(i), i.observacoes || '']);
       });
     } else {
@@ -718,6 +798,10 @@
       $('#btn-fi-excluir').addEventListener('click', excluirInscricao);
 
       $('#in-abrir-checkin').addEventListener('click', abrirCheckin);
+      $('#in-abrir-recepcao').addEventListener('click', abrirRecepcao);
+      $('#in-rc-fechar').addEventListener('click', fecharRecepcao);
+      $('#in-rc-criar').addEventListener('click', criarLinkRecepcao);
+      $('#in-rc-copiar').addEventListener('click', copiarLinkRecepcao);
       $('#in-fechar-checkin').addEventListener('click', fecharCheckin);
       $('#in-ck-busca').addEventListener('input', listarCheckin);
     },
