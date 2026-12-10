@@ -25,6 +25,7 @@
 <script src="/academiadevirtudes/admin/biblioteca.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=2" defer></script>
+<script src="/academiadevirtudes/admin/avaliacoes.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/iniciar.js?v=1" defer></script>
 </head>
 <body>
@@ -55,6 +56,7 @@
     <button class="ac-aba" role="tab" type="button" id="aba-biblioteca" aria-controls="painel-biblioteca" aria-selected="false" tabindex="-1">Biblioteca</button>
     <button class="ac-aba" role="tab" type="button" id="aba-comentarios" aria-controls="painel-comentarios" aria-selected="false" tabindex="-1">Comentários</button>
     <button class="ac-aba" role="tab" type="button" id="aba-inscricoes" aria-controls="painel-inscricoes" aria-selected="false" tabindex="-1">Inscrições</button>
+    <button class="ac-aba" role="tab" type="button" id="aba-avaliacoes" aria-controls="painel-avaliacoes" aria-selected="false" tabindex="-1">Avaliações</button>
   </div>
   <p class="ac-msg" id="msg-admin" role="status" aria-live="polite" hidden></p>
 
@@ -383,6 +385,24 @@
     </div>
     <p class="ac-meta" id="co-resumo" aria-live="polite"></p>
     <ul class="ac-lista ac-lista--admin" id="co-lista" aria-live="polite"></ul>
+  </section>
+
+  <!-- ===================== Avaliações das aulas + pré-inscrições (0014) ===================== -->
+  <section class="ac-painel" id="painel-avaliacoes" role="tabpanel" aria-labelledby="aba-avaliacoes" hidden>
+    <p class="ac-sub">Respostas da página de avaliação (QR code do Encontro 3): a avaliação é anônima; a pré-inscrição para 2027 é identificada. As duas ficam separadas.</p>
+    <div class="ac-linha-acoes ac-linha-acoes--compacta">
+      <button class="ac-btn ac-btn--contorno" type="button" id="av-atualizar">Atualizar</button>
+      <button class="ac-btn ac-btn--contorno" type="button" id="av-csv-avaliacoes">CSV das avaliações</button>
+      <button class="ac-btn" type="button" id="av-csv-pre">CSV das pré-inscrições</button>
+    </div>
+    <p class="ac-meta" id="av-resumo" aria-live="polite"></p>
+    <div class="ac-numeros" id="av-numeros"></div>
+    <h2 class="ac-h2-painel">Nota média de cada aula (0 a 10)</h2>
+    <div class="ac-numeros" id="av-aulas"></div>
+    <h2 class="ac-h2-painel">Comentários</h2>
+    <ul class="ac-lista ac-lista--admin" id="av-comentarios"></ul>
+    <h2 class="ac-h2-painel">Pré-inscrições 2027</h2>
+    <ul class="ac-lista ac-lista--admin" id="av-pre-lista"></ul>
   </section>
 
   <!-- ===================== Inscrições (encontros) ===================== -->

@@ -6,8 +6,9 @@
   Endereço: gpmintegracao.com.br/academiadevirtudes/avaliacao/  (QR code do slide final do Encontro 3; fora do menu, noindex)
   Fluxo: abertura → nota de 0 a 10 de cada aula (ou "Não participei") → nota da Academia (NPS) → comentário (opcional)
          → envia a avaliação (anônima) → pré-inscrição na Academia 2027 (identificada; pode pular) → fim.
-  Formspree: avaliação anônima → mwlooqgn (o mesmo do NPS do Encontro 2; o assunto separa)
-             pré-inscrição 2027 (identificada) → xoedlyqp (o mesmo das inscrições; o assunto separa)
+  Destino: o portal (Supabase), pela Edge Function "avaliacao" (migration 0014), com CAPTCHA Turnstile
+  ("interaction-only": só aparece se a Cloudflare desconfiar). Painel: aba Avaliações.
+  Plano B automático, se o portal falhar: Formspree (avaliação → mwlooqgn · pré-inscrição → xoedlyqp).
   São envios separados de propósito: juntos, a nota deixaria de ser anônima.
   No aparelho fica guardada só a etapa (nada de nome, telefone ou e-mail).
   ?teste  → simula os envios (nada vai para o Formspree) e usa uma memória separada.
@@ -167,6 +168,7 @@
   input[type=email]:focus{outline:none;border-color:var(--gold);background:rgba(255,255,255,.06);box-shadow:0 0 0 4px rgba(201,164,92,.18)}
   input[type=email][aria-invalid="true"]{border-color:var(--error)}
   .check a{color:var(--gold-2)}
+  .captcha{display:flex;justify-content:center;margin:14px 0 0;min-height:0}
   .selo-2027{display:inline-block;margin:0 0 16px;padding:6px 14px;border:1px solid var(--gold);border-radius:999px;color:var(--gold-2);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 </style>
 </head>
@@ -211,6 +213,7 @@
       <p class="help">Opcional. Escreva com suas palavras.</p>
       <label for="motivo" class="sr-only">Sua resposta</label>
       <textarea id="motivo" maxlength="1500" placeholder="Escreva aqui"></textarea>
+      <div class="captcha" id="captcha-av"></div>
       <div class="actions">
         <button type="button" class="btn block" id="enviar-avaliacao">Enviar avaliação</button>
         <button type="button" class="link" id="pular-motivo">Pular e enviar</button>
@@ -255,6 +258,7 @@
           <span>Quero receber do Grupo GPM, pelo WhatsApp e pelo e-mail, as informações da Academia de Virtudes 2027. <a href="/politica-privacidade.html" target="_blank" rel="noopener noreferrer" class="link-pol">Política de privacidade</a>.</span>
         </label>
         <p class="err hidden" id="pre_consentimento-err"></p>
+        <div class="captcha" id="captcha-pre"></div>
 
         <div class="actions">
           <button type="submit" class="btn block grande" id="pre-enviar">Fazer minha pré-inscrição</button>
@@ -287,8 +291,10 @@
 (function(){
   "use strict";
   /* ============================ CONFIGURAÇÃO ============================ */
-  var FORM_AVALIACAO = "https://formspree.io/f/mwlooqgn"; // anônimo
-  var FORM_PRE = "https://formspree.io/f/xoedlyqp";       // identificado
+  var PORTAL = "https://qfghgtrvwklzlsuawndm.supabase.co/functions/v1/avaliacao"; // destino principal
+  var TURNSTILE_CHAVE = "0x4AAAAAAF7uZlVNU6NHdDHd";                             // chave pública do CAPTCHA
+  var FORM_AVALIACAO = "https://formspree.io/f/mwlooqgn"; // plano B · anônimo
+  var FORM_PRE = "https://formspree.io/f/xoedlyqp";       // plano B · identificado
   var EVENTO = "Academia de Virtudes 2026 · 3 aulas";
   var AULAS = [
     { id:"aula1", rotulo:"Aula 1 · 23/10", titulo:"Os quatro perfis diante da inteligência artificial", capa:"/assets/academia/capa-encontro-1-640.webp" },
@@ -391,6 +397,8 @@
       else tela.focus({ preventScroll:true });
     }, 60);
     if (nome === "fim") montarFim();
+    if (nome === "motivo") prepararCaptcha("captcha-av");
+    if (nome === "pre") prepararCaptcha("captcha-pre");
   }
   $("#back").addEventListener("click", function(){
     if (historico.length > 1) { historico.pop(); mostrar(historico[historico.length-1], false); }
@@ -403,6 +411,59 @@
     return fetch(url, { method:"POST", headers:{ "Accept":"application/json", "Content-Type":"application/json" }, body: JSON.stringify(dados) })
       .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); });
   }
+  /* ---------- CAPTCHA (Turnstile) e envio ao portal, com o Formspree como plano B ---------- */
+  var captcha = { pronto:null, ids:{} };
+  function carregarCaptcha(){
+    if (TEST) return Promise.resolve();
+    if (!captcha.pronto) {
+      captcha.pronto = new Promise(function(ok, nok){
+        var s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        s.async = true; s.onload = ok; s.onerror = nok;
+        document.head.appendChild(s);
+      });
+      captcha.pronto.catch(function(){ captcha.pronto = null; });
+    }
+    return captcha.pronto;
+  }
+  function prepararCaptcha(alvo){
+    if (TEST) return;
+    carregarCaptcha().then(function(){
+      if (captcha.ids[alvo] === undefined && window.turnstile) {
+        captcha.ids[alvo] = window.turnstile.render("#" + alvo, { sitekey:TURNSTILE_CHAVE, action:"avaliacao", language:"pt-br", appearance:"interaction-only", theme:"dark" });
+      }
+    }).catch(function(){});
+  }
+  function tokenCaptcha(alvo, limiteMs){
+    return new Promise(function(ok){
+      var inicio = Date.now();
+      (function esperar(){
+        var id = captcha.ids[alvo], v = "";
+        try { v = id !== undefined && window.turnstile ? window.turnstile.getResponse(id) || "" : ""; } catch(e){}
+        if (v || Date.now() - inicio > limiteMs) return ok(v);
+        setTimeout(esperar, 250);
+      })();
+    });
+  }
+  function reiniciarCaptcha(alvo){ var id = captcha.ids[alvo]; if (id !== undefined && window.turnstile) { try { window.turnstile.reset(id); } catch(e){} } }
+  function enviarPortal(corpo, alvo){
+    return tokenCaptcha(alvo, 10000).then(function(tk){
+      if (!tk) throw new Error("sem captcha");
+      corpo.captchaToken = tk;
+      return fetch(PORTAL, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" }, body: JSON.stringify(corpo) })
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!(r.ok && j.ok)) throw new Error("portal " + r.status); }); });
+    });
+  }
+  // Grava no portal; se não der (rede, CAPTCHA bloqueado, servidor), manda para o Formspree.
+  function salvar(corpoPortal, alvo, urlReserva, dadosReserva){
+    if (TEST) return enviar(urlReserva, { portal: corpoPortal, reserva: dadosReserva });
+    return enviarPortal(corpoPortal, alvo).then(function(){ reiniciarCaptcha(alvo); }, function(){
+      reiniciarCaptcha(alvo);
+      return enviar(urlReserva, dadosReserva);
+    });
+  }
+  carregarCaptcha().catch(function(){});
+
   function categoria(n){ return n >= 9 ? "promotor" : (n >= 7 ? "neutro" : "detrator"); }
 
   /* ---------- Envio da avaliação (anônima) ---------- */
@@ -421,8 +482,13 @@
       origem: "qr-slide-final-encontro-3"
     };
     AULAS.forEach(function(a){ dados["nota_" + a.id + " · " + a.titulo] = notas[a.id] === undefined ? "(sem resposta)" : notas[a.id]; });
+    var portal = { tipo:"avaliacao", nota_nps: notas.nps, comentario: $("#motivo").value.trim(), nao_participou: [] };
+    AULAS.forEach(function(a, i){
+      if (notas[a.id] === "não participei") portal.nao_participou.push(i + 1);
+      else if (typeof notas[a.id] === "number") portal["nota_" + a.id] = notas[a.id];
+    });
     botao.disabled = true; botao.textContent = "Enviando…";
-    enviar(FORM_AVALIACAO, dados).then(function(){
+    salvar(portal, "captcha-av", FORM_AVALIACAO, dados).then(function(){
       mem.avEnviada = true; gravar();
       historico = [];
       mostrar("pre");
@@ -485,8 +551,10 @@
       origem: "qr-slide-final-encontro-3"
     };
     if ($("#hp").value) dados._gotcha = $("#hp").value;
+    var portal = { tipo:"pre_inscricao", nome: dados.nome, whatsapp: digitos($("#pre_whatsapp").value), email: dados.email,
+                   empresa: $("#pre_empresa").value.trim(), consentimento: true, website: $("#hp").value };
     botao.disabled = true; botao.textContent = "Enviando…";
-    enviar(FORM_PRE, dados).then(function(){
+    salvar(portal, "captcha-pre", FORM_PRE, dados).then(function(){
       mem.preEnviada = true; gravar();
       $("#form-pre").reset();
       historico = [];
