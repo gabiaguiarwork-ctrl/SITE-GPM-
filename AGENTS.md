@@ -58,6 +58,7 @@ O menu vira hambúrguer abaixo de 1200 px (na home, o menu completo some abaixo 
 - `/academiadevirtudes/recepcao/#t=TOKEN` (10/12/2026, migration 0015): check-in da recepção, sem login (noindex, fora do menu). Lista todas as inscrições do evento (menos as canceladas) com nome, empresa, final do WhatsApp, situação e tamanho da fralda; botões "Marcar chegada" e "Entregou fralda" para o titular e o acompanhante; busca, filtros (faltam chegar, chegaram, chegou sem fralda) e contagem. Grava no portal na hora (colunas `checkin_em`, `fralda_entregue_em` e as do acompanhante) e se atualiza a cada 30 s, para mais de um aparelho. O link é criado no painel (aba Inscrições → "Link da recepção"; mostrado uma vez, no banco só o hash SHA-256 em `checkin_links`; vale até 12 h depois do fim do evento; dá para desativar). A página fala só com a Edge Function `checkin` (sem CAPTCHA; token de 256 bits + limite por IP). Cada marcação vai para a auditoria (`checkin_recepcao`). Sem e-mail nem WhatsApp completo. `?teste` simula.
 - `/academiadevirtudes/primeira-turma/` (13/12/2026; substituiu `/trilogia/`, que não foi publicado): certificado de honra da primeira turma, para quem esteve nos 3 encontros do primeiro ciclo (link enviado no WhatsApp, no privado; noindex, fora do menu, do rodapé, do sitemap e do robots.txt). A pessoa toca no próprio nome e baixa o PDF (A4 deitado, gerado no navegador com jsPDF 2.5.1). Arquivo único e independente (~1,8 MB, com fontes, logo, fundo e o jsPDF em base64; sem CDN nem chamadas externas), feito fora do repositório: copiar sem reformatar. Nomes só na constante `NOMES` do último `<script>` (14 pessoas); para incluir ou corrigir um nome, mude só essa constante.
 - `/academiadevirtudes/checkin/#chave=…`: check-in da equipe no dia do Encontro 2 (antigo; do Encontro 3 em diante, use `/recepcao/`) (noindex, fora do menu). Os nomes dos inscritos ficam criptografados na página (AES-GCM) e só abrem com a chave do link; sem a chave, nenhum nome aparece. Presenças e pessoas adicionadas (nome, WhatsApp, quem convidou) ficam só no aparelho até baixar a planilha. Para gerar ou atualizar a lista: `node _notas/checkin/gerar.js` (a chave fica em `_notas/checkin/chave.txt`).
+- `/confraternizacao/` (15/12/2026): confirmação de presença da festa de fim de ano do Grupo GPM (21/12/2026, 12h, Casa 387, Rua Professor Júlio Lohman, 387, Joá; até 45 convidados; confirmações até 17/12/2026 23h59, constante `PRAZO`). Página única com CSS/JS inline, noindex, fora do menu. Respostas (nome, WhatsApp, vai ou não, recado) vão para o Formspree `xaeeyrdb`. Acompanhante e dúvidas pelo WhatsApp da Gabi. O aparelho guarda só a resposta (sim/não). `?teste` simula; `?zerar` recomeça.
 - `/academiadevirtudes/_inscricao-encontro-1.html`: página antiga guardada, sem link (noindex).
 - Área do Aluno: `/academiadevirtudes/{entrar,cadastro,confirmar,redefinir-senha,aluno,admin}/`; dentro de `aluno/`: `aula/?id=`, `trilhas/`, `trilha/?id=`, `materiais/`, `perfil/`, `completar/` (e `encontro/`, endereço antigo que leva para a vitrine); dentro de `admin/`: `mfa/` e as abas `#alunos`, `#aulas`, `#trilhas`, `#avisos`, `#relatorios`, `#comentarios`, `#inscricoes`, `#avaliacoes` (`#encontros` e `#conteudos` abrem `#aulas`).
 
@@ -67,6 +68,7 @@ O menu vira hambúrguer abaixo de 1200 px (na home, o menu completo some abaixo 
 |---|---|---|
 | `playbook.html` | Formspree `xwvdapgq` | download do playbook |
 | `academiadevirtudes/index.html` | Na v2 (branch `inscricoes-supabase`): Edge Function `inscricao` (Supabase), com Formspree `xoedlyqp` como plano B (`FORM_BACKEND` em `_publico/academia-config.js`). Na v1 no ar: Formspree `xoedlyqp` (desde 19/11/2026; antes `xoeernrz`) | inscrição nos encontros |
+| `confraternizacao/index.html` | Formspree `xaeeyrdb` | confirmação de presença na confraternização de fim de ano |
 | `npsencontro1/index.html` | Formspree `mljjeqwp` | NPS anônimo do Encontro 1 |
 | `academiadevirtudes/encontro2/index.html` | Formspree `mwlooqgn` | NPS anônimo do Encontro 2 |
 | `academiadevirtudes/avaliacao/index.html` | Edge Function `avaliacao` (Supabase, migration 0014); plano B: Formspree `mwlooqgn` (avaliação anônima) | avaliação das 3 aulas + download do playbook |
@@ -75,7 +77,7 @@ O menu vira hambúrguer abaixo de 1200 px (na home, o menu completo some abaixo 
 | `mentoria.html` e `mentoria-formulario.html` | Google Forms `forms.gle/UFvUrSbM4izxHkzA7` | questionário da Mentoria Nexialista (`mentoria-formulario.html` só redireciona) |
 | `academiadevirtudes/_inscricao-encontro-1.html` | Formspree `xoejvbdd` | inscrição do Encontro 1 (página antiga, formulário inativo) |
 
-Não usados mais no site: `xaeeyrdb` (lista prioritária do Encontro 2) e `mnppzldd` (primeiro formulário do Encontro 2).
+Não usados mais no site: `mnppzldd` (primeiro formulário do Encontro 2). O `xaeeyrdb` (antes lista prioritária do Encontro 2) foi reaproveitado na confraternização.
 
 ## Área do Aluno (Academia de Virtudes)
 
