@@ -4,8 +4,8 @@
   Endereço: gpmintegracao.com.br/confraternizacao/  (link enviado aos convidados; fora do menu, noindex)
   Festa: segunda-feira, 21/12/2026, 12h · Casa 387 · Rua Professor Júlio Lohman, 387, Joá, Rio de Janeiro (RJ).
   Confirmação até quinta-feira, 17/12/2026, 23h59 (horário de Brasília). Depois disso o formulário fecha sozinho.
-  Limite de 45 convidados: acompanhante só falando antes com a Gabi pelo WhatsApp (botões na página).
-  Destino: Formspree xaeeyrdb (formulário que não era mais usado no site). Assunto "Confraternização GPM · SIM/NÃO · Nome".
+  Quem confirma "sim" pode informar um acompanhante (campo único). Dúvidas: botão do WhatsApp da organização.
+  Destino: Formspree xaeeyrdb (formulário que não era mais usado no site). Assunto "Confraternização GPM · SIM (+1)/NÃO · Nome".
   No aparelho fica guardada só a resposta (sim/não), nunca nome ou telefone.
   ?teste  → simula o envio (nada vai para o Formspree) · ?zerar → apaga a resposta guardada neste aparelho.
 -->
@@ -62,14 +62,14 @@
 
   .capa > *:not(.estrelas):not(.fogos){position:relative;z-index:1}
   .logo{width:min(190px,48vw);height:auto;margin-bottom:34px;opacity:.95}
-  .olho{margin:0 0 6px;font:600 12px/1.4 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--ouro-2)}
-  .happy{margin:0;font:500 clamp(22px,6vw,34px)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;padding-left:.42em;color:var(--branco)}
-  .ny{margin:-.02em 0 0;font:400 clamp(84px,24vw,188px)/.95 var(--script);color:var(--branco);
+  .olho{margin:0 0 18px;font:600 12px/1.4 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--ouro-2)}
+  .happy{margin:6px 0 .32em;font:500 clamp(22px,6vw,34px)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;padding-left:.42em;color:var(--branco)}
+  .ny{margin:0;font:400 clamp(78px,22vw,172px)/1.02 var(--script);color:var(--branco);
     text-shadow:0 0 30px rgba(140,180,255,.35),0 2px 0 rgba(5,14,38,.25)}
   .ano{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 0;font:600 clamp(18px,4.6vw,24px)/1 var(--serif);letter-spacing:.3em;color:var(--ouro-2);padding-left:.3em}
   .ano::before,.ano::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,rgba(226,196,106,0),var(--ouro-2))}
   .ano::after{transform:scaleX(-1)}
-  .titulo{max-width:30em;margin:26px auto 0;font:500 clamp(22px,5.4vw,30px)/1.3 var(--serif);color:var(--gelo)}
+  .titulo{max-width:24em;margin:30px auto 0;font:500 clamp(22px,5.4vw,30px)/1.3 var(--serif);color:var(--gelo)}
   .titulo em{color:var(--branco)}
   .resumo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:28px 0 0;padding:0;list-style:none}
   .resumo li{padding:9px 16px;border:1px solid rgba(232,240,255,.28);border-radius:999px;background:rgba(255,255,255,.06);backdrop-filter:blur(4px);font-size:14.5px;color:var(--gelo)}
@@ -95,10 +95,15 @@
   .btn-mapa:hover{background:var(--azul);color:#fff}
   .prazo .grande{color:var(--azul)}
 
-  .rsvp{margin-top:22px;display:grid;gap:18px}
-  @media (min-width:860px){.rsvp{grid-template-columns:1.25fr .9fr;align-items:start}}
-  .form-cartao{padding:28px 22px}
-  @media (min-width:560px){.form-cartao{padding:34px 32px}}
+  .rsvp{max-width:680px;margin:40px auto 0;display:grid;gap:16px}
+  .form-cartao{padding:30px 22px}
+  @media (min-width:560px){.form-cartao{padding:42px 44px}}
+  #bloco-form > h2,#bloco-form > .sub{text-align:center}
+  .acomp{margin:0 0 16px;padding:16px 16px 14px;border-radius:14px;background:#F2F6FE;border:1px solid var(--linha)}
+  .acomp .legenda{float:left;width:100%;margin-bottom:10px}
+  .acomp .escolhas{clear:both}
+  .acomp .escolha span{min-height:56px;background:#fff}
+  .acomp .campo{margin:14px 0 0}
   h2{margin:0;font:600 clamp(30px,7vw,40px)/1.1 var(--serif);color:var(--tinta)}
   h2 em{font-family:var(--script);font-style:normal;font-weight:400;color:var(--royal);font-size:1.15em}
   .sub{margin:8px 0 22px;color:var(--texto-2)}
@@ -126,18 +131,17 @@
   .falha{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#FBECE9;color:#8E3529;font-size:14.5px}
   .privacidade{margin:14px 0 0;font-size:12.5px;color:var(--texto-2);text-align:center}
 
-  .lado{display:grid;gap:14px}
   .aviso{background:linear-gradient(160deg,var(--marinho),var(--azul));color:var(--gelo);border:0}
   .aviso .rot{color:var(--ouro-2)}
   .aviso h3{margin:0;font:600 24px/1.2 var(--serif);color:#fff}
-  .aviso p{margin:8px 0 0;font-size:15px}
+  .aviso p{margin:6px 0 0;font-size:15px}
+  .duvidas{display:flex;flex-direction:column;gap:14px;padding:24px 22px}
+  @media (min-width:560px){.duvidas{flex-direction:row;align-items:center;justify-content:space-between;padding:24px 28px}.duvidas .zap{width:auto;margin:0;flex-shrink:0}}
   .aviso strong{color:#fff}
   .zap{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:12px 16px;border-radius:14px;text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.3;transition:transform .15s}
   .zap:hover{transform:translateY(-1px)}
   .zap svg{width:20px;height:20px;flex-shrink:0}
   .zap--claro{background:#fff;color:var(--marinho)}
-  .zap--vazado{border:1.5px solid rgba(232,240,255,.5);color:#fff}
-  .tel{margin:14px 0 0;font-size:13.5px;color:rgba(232,240,255,.8)}
 
   /* Resposta enviada */
   .feito{text-align:center;padding:40px 24px}
@@ -173,7 +177,7 @@
   <p class="happy" aria-hidden="true">Happy</p>
   <h1 class="ny"><span class="sr">Happy </span>New Year</h1>
   <p class="ano">2026 · 2027</p>
-  <p class="titulo">Um ano de muito trabalho, conquistas e gente boa. <em>Vamos celebrar juntos.</em></p>
+  <p class="titulo">Foi um ano de conquistas construídas lado a lado. <em>Agora, é hora de brindar ao que vem.</em></p>
   <ul class="resumo">
     <li><strong>21 de dezembro</strong> · segunda-feira</li>
     <li><strong>12h</strong> · meio-dia</li>
@@ -207,7 +211,7 @@
       <div class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
       <p class="rot">Confirme até</p>
       <p class="grande">Quinta, 17/12</p>
-      <p class="meio">Às 23h59. Temos lugar para 45 convidados, então sua resposta ajuda muito na organização.</p>
+      <p class="meio">Até as 23h59. Sua resposta nos ajuda a preparar tudo com carinho.</p>
     </article>
   </section>
 
@@ -216,7 +220,7 @@
 
       <!-- Formulário -->
       <div id="bloco-form">
-        <h2>Você vem <em>celebrar?</em></h2>
+        <h2>Vem <em>celebrar</em> com a gente?</h2>
         <p class="sub">Leva menos de um minuto. Confirme até quinta-feira, 17/12, às 23h59.</p>
         <form id="form" novalidate>
           <div class="campo">
@@ -237,21 +241,29 @@
             </div>
             <p class="err" id="resposta-err" hidden></p>
           </fieldset>
-          <div class="campo">
-            <label for="recado">Recado para a organização <span class="opc">(opcional)</span></label>
-            <textarea id="recado" name="recado" maxlength="500" placeholder="Restrição alimentar, por exemplo"></textarea>
-          </div>
+          <fieldset class="acomp" id="acomp" hidden>
+            <legend class="legenda">Vai levar acompanhante?</legend>
+            <div class="escolhas">
+              <label class="escolha"><input type="radio" name="leva" value="nao" checked><span>Só eu</span></label>
+              <label class="escolha"><input type="radio" name="leva" value="sim"><span>Com acompanhante</span></label>
+            </div>
+            <div class="campo" id="campo-acomp" hidden>
+              <label for="acompanhante">Nome completo do acompanhante</label>
+              <input id="acompanhante" name="acompanhante" type="text" autocomplete="off" maxlength="120" aria-describedby="acompanhante-err">
+              <p class="err" id="acompanhante-err" hidden></p>
+            </div>
+          </fieldset>
           <input class="hp" type="text" name="_gotcha" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="enviar" type="submit" id="enviar">Enviar minha resposta</button>
-          <p class="falha" id="falha" role="alert" hidden>Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a Gabi pelo WhatsApp.</p>
-          <p class="privacidade">Seu nome e WhatsApp são usados só para a lista da festa.</p>
+          <p class="falha" id="falha" role="alert" hidden>Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a gente pelo WhatsApp.</p>
+          <p class="privacidade">Os nomes e o WhatsApp são usados só para a lista da festa.</p>
         </form>
       </div>
 
       <!-- Prazo encerrado -->
       <div class="feito" id="bloco-encerrado" hidden>
         <h2>Confirmações <em>encerradas</em></h2>
-        <p>O prazo para confirmar terminou na quinta-feira, 17/12, às 23h59. Se ainda precisar falar sobre a festa, chame a Gabi no WhatsApp.</p>
+        <p>O prazo para confirmar terminou na quinta-feira, 17/12, às 23h59. Se ainda precisar falar sobre a festa, chame a gente no WhatsApp.</p>
       </div>
 
       <!-- Resposta enviada -->
@@ -267,27 +279,16 @@
       </div>
     </div>
 
-    <aside class="lado">
-      <div class="cartao aviso">
-        <p class="rot">Acompanhante</p>
-        <h3>Quer levar alguém?</h3>
-        <p>A festa tem lugar para <strong>45 convidados</strong>. Para levar um acompanhante, fale antes com a Gabi, que cuida da lista.</p>
-        <a class="zap zap--claro" id="zap-acomp" href="#" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
-          Gabi, quero levar um acompanhante
-        </a>
-      </div>
-      <div class="cartao aviso">
-        <p class="rot">Dúvidas</p>
+    <div class="cartao aviso duvidas">
+      <div>
         <h3>Ficou com alguma dúvida?</h3>
-        <p>Chame a Gabi no WhatsApp.</p>
-        <a class="zap zap--vazado" id="zap-duvida" href="#" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
-          Gabi, tenho uma dúvida sobre a festa
-        </a>
-        <p class="tel">WhatsApp da Gabi: (21) 96647-4253</p>
+        <p>Fale com a organização pelo WhatsApp.</p>
       </div>
-    </aside>
+      <a class="zap zap--claro" id="zap-duvida" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+        Tirar dúvidas no WhatsApp
+      </a>
+    </div>
   </section>
 </main>
 
@@ -303,7 +304,7 @@
   "use strict";
   /* ============================ CONFIGURAÇÃO ============================ */
   var FORM = "https://formspree.io/f/xaeeyrdb";
-  var ZAP = "5521966474253";                                  // WhatsApp da Gabi
+  var ZAP = "5521966474253";                                  // WhatsApp da organização
   var PRAZO = new Date("2026-12-17T23:59:59-03:00");          // fim das confirmações (Brasília)
   var FESTA = new Date("2026-12-21T12:00:00-03:00");          // início da festa
   var LOCAL = "Casa 387 · Rua Professor Júlio Lohman, 387 — Joá, Rio de Janeiro - RJ";
@@ -317,8 +318,7 @@
 
   /* ---------- Links do WhatsApp ---------- */
   function zap(texto){ return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(texto); }
-  $("#zap-acomp").href = zap("Gabi, quero levar um acompanhante para a festa.");
-  $("#zap-duvida").href = zap("Gabi, tenho uma dúvida sobre a festa.");
+  $("#zap-duvida").href = zap("Olá! Tenho uma dúvida sobre a confraternização do Grupo GPM.");
 
   /* ---------- Estrelas e fogos (só enfeite) ---------- */
   var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -410,15 +410,27 @@
     e.textContent = msg || ""; e.hidden = !msg;
     if (inp && inp.tagName === "INPUT") { if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
   }
-  $("#form").addEventListener("input", function(e){ if (e.target.id === "nome" || e.target.id === "whatsapp") erro(e.target.id, ""); });
-  $("#form").addEventListener("change", function(e){ if (e.target.name === "resposta") erro("resposta", ""); });
+  $("#form").addEventListener("input", function(e){ if (/^(nome|whatsapp|acompanhante)$/.test(e.target.id)) erro(e.target.id, ""); });
+  function levaAcomp(){ var l = document.querySelector('input[name="leva"]:checked'); return resposta() === "sim" && l && l.value === "sim"; }
+  function ajustarAcomp(){
+    $("#acomp").hidden = resposta() !== "sim";
+    $("#campo-acomp").hidden = !levaAcomp();
+    if (!levaAcomp()) erro("acompanhante", "");
+  }
+  $("#form").addEventListener("change", function(e){
+    if (e.target.name === "resposta") erro("resposta", "");
+    if (e.target.name === "resposta" || e.target.name === "leva") {
+      ajustarAcomp();
+      if (e.target.name === "leva" && levaAcomp()) $("#acompanhante").focus();
+    }
+  });
 
   function resposta(){ var r = document.querySelector('input[name="resposta"]:checked'); return r ? r.value : ""; }
 
   function ler(){ try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch(e){ return null; } }
   function gravar(v){ try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch(e){} }
 
-  function mostrarFeito(r, focar){
+  function mostrarFeito(r, focar, acomp){
     $("#bloco-form").hidden = true; $("#bloco-encerrado").hidden = true; $("#bloco-feito").hidden = false;
     var sim = r === "sim";
     $("#feito-titulo").textContent = "";
@@ -426,7 +438,7 @@
     var em = document.createElement("em"); em.textContent = sim ? "confirmada!" : "recebida";
     $("#feito-titulo").appendChild(em);
     $("#feito-texto").textContent = sim
-      ? "Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá."
+      ? "Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá." + (acomp ? " " + acomp + " já está na lista com você." : "")
       : "Obrigado por avisar. Vamos sentir sua falta! Se os planos mudarem até quinta-feira, é só responder de novo.";
     $("#agenda").hidden = !sim;
     $("#mudar").hidden = new Date() > PRAZO;
@@ -445,14 +457,16 @@
     marca("nome", nome.split(" ").length < 2 || nome.length < 5 ? "Escreva seu nome e sobrenome." : "");
     marca("whatsapp", !telValido(tel) ? "Escreva seu WhatsApp com DDD, por exemplo (21) 99999-9999." : "");
     marca("resposta", !r ? "Escolha uma das opções." : "");
+    var acomp = levaAcomp() ? $("#acompanhante").value.trim().replace(/\s+/g, " ") : "";
+    marca("acompanhante", levaAcomp() && (acomp.split(" ").length < 2 || acomp.length < 5) ? "Escreva o nome e o sobrenome do acompanhante." : "");
     if (primeiro) { (primeiro === "resposta" ? document.querySelector('input[name="resposta"]') : document.getElementById(primeiro)).focus(); return; }
 
     var dados = {
-      _subject: "Confraternização GPM · " + (r === "sim" ? "SIM" : "NÃO") + " · " + nome,
+      _subject: "Confraternização GPM · " + (r === "sim" ? (acomp ? "SIM +1" : "SIM") : "NÃO") + " · " + nome,
       evento: "Confraternização Grupo GPM · 21/12/2026",
       nome: nome, whatsapp: mascara(tel),
       resposta: r === "sim" ? "Sim, estarei lá" : "Não poderei ir",
-      recado: $("#recado").value.trim() || "(sem recado)"
+      acompanhante: r === "sim" ? (acomp || "(sem acompanhante)") : "—"
     };
     if ($("#hp").value) dados._gotcha = $("#hp").value;
 
@@ -463,8 +477,8 @@
           .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); });
     envio.then(function(){
       gravar({ resposta: r });
-      $("#form").reset();
-      mostrarFeito(r, true);
+      $("#form").reset(); ajustarAcomp();
+      mostrarFeito(r, true, acomp);
     }).catch(function(){
       falha.hidden = false;
     }).then(function(){
