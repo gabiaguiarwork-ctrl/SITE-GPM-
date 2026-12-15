@@ -1,4 +1,4 @@
--- Testes da 0016 e 0017 (confraternização). Roda num Postgres de teste com 0001–0017 aplicadas.
+-- Testes da 0016 e 0017 (confraternização). Roda num Postgres de teste com 0001–0018 aplicadas.
 -- Tudo dentro de uma transação desfeita no fim.
 begin;
 set local client_min_messages = warning;
@@ -38,6 +38,13 @@ select pg_temp.t('mesmo WhatsApp com 55 na frente: bloqueado',
   privado.festa_responder('{"evento":"festa-teste","email":"x@exemplo.com","nome":"Outra Pessoa","whatsapp":"+55 21 99999-0001","resposta":"sim"}') ->> 'erro' = 'ja_inscrito');
 select pg_temp.t('bloqueio não altera a linha (1 linha, 1 envio, continua sim)',
   (select count(*) = 1 and max(envios) = 1 and bool_and(confirmacao = 'sim') from public.inscricoes where whatsapp = '21999990001'));
+update public.inscricoes set status = 'cancelado' where whatsapp = '21999990001';
+select pg_temp.t('cancelada pela equipe: pode responder de novo',
+  privado.festa_responder('{"evento":"festa-teste","email":"novo@exemplo.com","nome":"Ana Souza","whatsapp":"21999990001","resposta":"sim"}') ->> 'ok' = 'true');
+select pg_temp.t('reaproveita a linha cancelada (1 linha, ativa, e-mail novo)',
+  (select count(*) = 1 and bool_and(status <> 'cancelado') and bool_and(email = 'novo@exemplo.com') from public.inscricoes where whatsapp = '21999990001'));
+select pg_temp.t('depois de reativada, bloqueia de novo',
+  privado.festa_responder('{"evento":"festa-teste","email":"x@exemplo.com","nome":"Ana Souza","whatsapp":"21999990001","resposta":"nao"}') ->> 'erro' = 'ja_inscrito');
 select pg_temp.t('não vai: não conta lugar',
   privado.festa_responder('{"evento":"festa-teste","email":"x@exemplo.com","nome":"Eva Melo","whatsapp":"21999990006","resposta":"nao","acompanhante_nome":"Ignorado Silva"}') ->> 'situacao' = 'nao_vai');
 select pg_temp.t('não vai ignora acompanhante',
