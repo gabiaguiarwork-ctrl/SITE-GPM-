@@ -89,8 +89,20 @@
     background:linear-gradient(180deg,#FFFFFF,#E3ECFF);color:var(--marinho);font:600 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
     box-shadow:0 14px 40px -12px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.4);transition:transform .2s,box-shadow .2s}
   .cta:hover{transform:translateY(-2px);box-shadow:0 18px 46px -12px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.6)}
-  .contagem{margin:22px 0 0;font-size:14px;color:rgba(232,240,255,.82);letter-spacing:.02em}
-  .contagem strong{color:var(--ouro-2);font-weight:600}
+  .contagem{margin:30px 0 0}
+  .contagem .rotulo{margin:0 0 12px;font:600 11.5px/1.4 var(--sans);letter-spacing:.3em;text-transform:uppercase;color:rgba(232,240,255,.75);padding-left:.3em}
+  .relogio{display:flex;justify-content:center;align-items:flex-start;gap:8px;margin:0;padding:0;list-style:none}
+  .relogio li{position:relative;width:74px;padding:12px 0 9px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(226,196,106,.45);
+    box-shadow:0 12px 30px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(6px)}
+  .relogio b{display:block;font:600 34px/1 var(--sans);font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.01em;text-shadow:0 0 18px rgba(140,180,255,.45)}
+  .relogio span{display:block;margin-top:7px;font:600 10.5px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--ouro-2);padding-left:.18em}
+  .relogio .sep{width:auto;padding:12px 0 0;border:0;background:none;box-shadow:none;backdrop-filter:none;font:500 28px/1 var(--serif);color:rgba(226,196,106,.7)}
+  .relogio b.vira{animation:vira .45s ease}
+  @keyframes vira{0%{opacity:.25;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+  .contagem .hoje{margin:0;font:400 clamp(34px,8vw,46px)/1.1 var(--script);color:var(--ouro-2)}
+  @media (min-width:560px){.relogio{gap:12px}.relogio li{width:92px;padding:15px 0 11px;border-radius:18px}.relogio b{font-size:42px}.relogio span{font-size:11px}}
+  @media (max-width:360px){.relogio{gap:5px}.relogio li{width:62px}.relogio b{font-size:28px}.relogio .sep{display:none}}
 
   /* ---------------- Conteúdo ---------------- */
   main{position:relative;z-index:2;max-width:980px;margin:-40px auto 0;padding:0 18px 40px}
@@ -199,7 +211,19 @@
   <a class="cta" href="#confirmar">Confirmar presença
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5"/></svg>
   </a>
-  <p class="contagem" id="contagem"></p>
+  <div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para a festa">
+    <p class="rotulo">Faltam</p>
+    <ul class="relogio" aria-hidden="true">
+      <li><b id="cd-dias">0</b><span>dias</span></li>
+      <li class="sep">:</li>
+      <li><b id="cd-horas">00</b><span>horas</span></li>
+      <li class="sep">:</li>
+      <li><b id="cd-min">00</b><span>min</span></li>
+      <li class="sep">:</li>
+      <li><b id="cd-seg">00</b><span>seg</span></li>
+    </ul>
+    <p class="sr" id="cd-texto"></p>
+  </div>
 </header>
 
 <main>
@@ -377,19 +401,31 @@
   })();
 
   /* ---------- Contagem regressiva ---------- */
-  function contar(){
-    var agora = new Date(), el = $("#contagem");
-    var ms = FESTA - agora;
-    if (ms <= 0) { el.textContent = "É hoje! Feliz Ano Novo."; return; }
-    var dias = Math.floor(ms / 864e5), horas = Math.floor(ms % 864e5 / 36e5);
-    el.textContent = "";
-    var t = document.createElement("strong");
-    t.textContent = dias > 0 ? dias + (dias === 1 ? " dia" : " dias") + (horas ? " e " + horas + (horas === 1 ? " hora" : " horas") : "") : horas + (horas === 1 ? " hora" : " horas");
-    el.appendChild(document.createTextNode("Faltam "));
-    el.appendChild(t);
-    el.appendChild(document.createTextNode(" para a festa"));
+  var relogio = null;
+  function dois(n){ return (n < 10 ? "0" : "") + n; }
+  function poe(id, v){
+    var b = document.getElementById(id);
+    if (b.textContent === v) return;
+    b.textContent = v;
+    if (!reduz) { b.classList.remove("vira"); void b.offsetWidth; b.classList.add("vira"); }
   }
-  contar(); setInterval(contar, 60000);
+  function contar(){
+    var ms = FESTA - new Date();
+    if (ms <= 0) {
+      clearInterval(relogio);
+      var el = $("#contagem"); el.textContent = "";
+      var p = document.createElement("p"); p.className = "hoje"; p.textContent = "É hoje! Feliz Ano Novo.";
+      el.appendChild(p); return;
+    }
+    var s = Math.floor(ms / 1000);
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sg = s % 60;
+    poe("cd-dias", String(d)); poe("cd-horas", dois(h)); poe("cd-min", dois(m)); poe("cd-seg", dois(sg));
+    $("#contagem").querySelector("li span").textContent = d === 1 ? "dia" : "dias";
+    // leitor de tela: atualiza só por minuto, sem repetir a cada segundo
+    var txt = "Faltam " + d + (d === 1 ? " dia, " : " dias, ") + h + (h === 1 ? " hora e " : " horas e ") + m + (m === 1 ? " minuto" : " minutos") + " para a festa.";
+    if ($("#cd-texto").textContent !== txt) $("#cd-texto").textContent = txt;
+  }
+  contar(); relogio = setInterval(contar, 1000);
 
   /* ---------- Agenda ---------- */
   var TITULO = "Confraternização Grupo GPM";
