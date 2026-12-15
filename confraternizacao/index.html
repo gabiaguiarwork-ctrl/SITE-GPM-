@@ -1,0 +1,488 @@
+<!doctype html>
+<!--
+  GRUPO GPM · CONFRATERNIZAÇÃO DE FIM DE ANO 2026 · CONFIRMAÇÃO DE PRESENÇA
+  Endereço: gpmintegracao.com.br/confraternizacao/  (link enviado aos convidados; fora do menu, noindex)
+  Festa: segunda-feira, 21/12/2026, 12h · Casa 387 · Rua Professor Júlio Lohman, 387, Joá, Rio de Janeiro (RJ).
+  Confirmação até quinta-feira, 17/12/2026, 23h59 (horário de Brasília). Depois disso o formulário fecha sozinho.
+  Limite de 45 convidados: acompanhante só falando antes com a Gabi pelo WhatsApp (botões na página).
+  Destino: Formspree xaeeyrdb (formulário que não era mais usado no site). Assunto "Confraternização GPM · SIM/NÃO · Nome".
+  No aparelho fica guardada só a resposta (sim/não), nunca nome ou telefone.
+  ?teste  → simula o envio (nada vai para o Formspree) · ?zerar → apaga a resposta guardada neste aparelho.
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#071636">
+<title>Happy New Year · Confraternização Grupo GPM</title>
+<meta property="og:title" content="Happy New Year · Confraternização Grupo GPM">
+<meta property="og:description" content="21 de dezembro, ao meio-dia, no Joá. Confirme sua presença até quinta-feira, 17/12.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="/assets/logo-alfa.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noite:#050E26; --marinho:#071636; --azul:#0D2A66; --royal:#1C4FA8; --ceu:#5E8FE0; --gelo:#E8F0FF;
+    --branco:#FFFFFF; --ouro:#C9A84C; --ouro-2:#E2C46A; --tinta:#0A1628; --texto-2:#4A5672; --linha:#DCE4F2; --erro:#B5483A; --ok:#2F7A4F;
+    --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif; --script:"Pinyon Script","Cormorant Garamond",cursive;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{margin:0;background:#F6F8FD;color:var(--tinta);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--ouro-2);outline-offset:3px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------------- Capa ---------------- */
+  .capa{position:relative;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:96px 20px 120px;text-align:center;color:var(--branco);
+    background:radial-gradient(120% 70% at 50% 0%,#1D4C9E 0%,rgba(29,76,158,0) 60%),
+               radial-gradient(90% 60% at 50% 110%,#123A82 0%,rgba(18,58,130,0) 70%),
+               linear-gradient(180deg,var(--marinho) 0%,var(--azul) 55%,#0B2457 100%)}
+  .capa::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:90px;background:linear-gradient(180deg,rgba(246,248,253,0),#F6F8FD);pointer-events:none}
+  .estrelas{position:absolute;inset:0;pointer-events:none}
+  .estrelas i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.6;animation:brilha 3.5s ease-in-out infinite}
+  .estrelas i.g{width:3px;height:3px;box-shadow:0 0 6px 1px rgba(255,255,255,.7)}
+  @keyframes brilha{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.15)}}
+  .fogos{position:absolute;inset:0;pointer-events:none}
+  .fogo{position:absolute;width:var(--t);height:var(--t);margin:calc(var(--t)/-2) 0 0 calc(var(--t)/-2);animation:estoura var(--d) ease-out infinite;animation-delay:var(--a);opacity:0}
+  .fogo span{position:absolute;left:50%;top:50%;width:1.5px;height:50%;margin-left:-.75px;transform-origin:50% 0;
+    background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.95) 70%,rgba(255,255,255,0) 100%)}
+  .fogo.ouro span{background:linear-gradient(180deg,rgba(226,196,106,0) 0%,rgba(226,196,106,.95) 70%,rgba(226,196,106,0) 100%)}
+  .fogo b{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px rgba(255,255,255,.6)}
+  @keyframes estoura{0%{opacity:0;transform:scale(.05)}8%{opacity:1}55%{opacity:.85;transform:scale(1)}80%,100%{opacity:0;transform:scale(1.08)}}
+  .rastro{position:absolute;bottom:0;width:1.5px;height:28vh;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0));opacity:0;animation:sobe var(--d) ease-out infinite;animation-delay:var(--a)}
+  @keyframes sobe{0%{opacity:0;transform:translateY(30vh) scaleY(.4)}10%{opacity:.8}35%{opacity:0;transform:translateY(-8vh) scaleY(1)}100%{opacity:0}}
+
+  .capa > *:not(.estrelas):not(.fogos){position:relative;z-index:1}
+  .logo{width:min(190px,48vw);height:auto;margin-bottom:34px;opacity:.95}
+  .olho{margin:0 0 6px;font:600 12px/1.4 var(--sans);letter-spacing:.34em;text-transform:uppercase;color:var(--ouro-2)}
+  .happy{margin:0;font:500 clamp(22px,6vw,34px)/1 var(--serif);letter-spacing:.42em;text-transform:uppercase;padding-left:.42em;color:var(--branco)}
+  .ny{margin:-.02em 0 0;font:400 clamp(84px,24vw,188px)/.95 var(--script);color:var(--branco);
+    text-shadow:0 0 30px rgba(140,180,255,.35),0 2px 0 rgba(5,14,38,.25)}
+  .ano{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 0;font:600 clamp(18px,4.6vw,24px)/1 var(--serif);letter-spacing:.3em;color:var(--ouro-2);padding-left:.3em}
+  .ano::before,.ano::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,rgba(226,196,106,0),var(--ouro-2))}
+  .ano::after{transform:scaleX(-1)}
+  .titulo{max-width:30em;margin:26px auto 0;font:500 clamp(22px,5.4vw,30px)/1.3 var(--serif);color:var(--gelo)}
+  .titulo em{color:var(--branco)}
+  .resumo{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin:28px 0 0;padding:0;list-style:none}
+  .resumo li{padding:9px 16px;border:1px solid rgba(232,240,255,.28);border-radius:999px;background:rgba(255,255,255,.06);backdrop-filter:blur(4px);font-size:14.5px;color:var(--gelo)}
+  .resumo strong{color:var(--branco);font-weight:600}
+  .cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin-top:34px;padding:16px 34px;border-radius:999px;border:0;
+    background:linear-gradient(180deg,#FFFFFF,#E3ECFF);color:var(--marinho);font:600 15px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+    box-shadow:0 14px 40px -12px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.4);transition:transform .2s,box-shadow .2s}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 18px 46px -12px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.6)}
+  .contagem{margin:22px 0 0;font-size:14px;color:rgba(232,240,255,.82);letter-spacing:.02em}
+  .contagem strong{color:var(--ouro-2);font-weight:600}
+
+  /* ---------------- Conteúdo ---------------- */
+  main{position:relative;z-index:2;max-width:980px;margin:-40px auto 0;padding:0 18px 40px}
+  .detalhes{display:grid;gap:14px}
+  @media (min-width:760px){.detalhes{grid-template-columns:repeat(3,1fr)}}
+  .cartao{background:var(--branco);border:1px solid var(--linha);border-radius:18px;padding:22px 22px 20px;box-shadow:0 18px 40px -28px rgba(10,22,40,.35)}
+  .cartao .rot{margin:0 0 8px;font:600 11.5px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--royal)}
+  .cartao .grande{margin:0;font:600 26px/1.15 var(--serif);color:var(--tinta)}
+  .cartao .meio{margin:6px 0 0;color:var(--texto-2);font-size:15px}
+  .icone{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(180deg,#EEF3FF,#DDE7FB);color:var(--azul)}
+  .icone svg{width:20px;height:20px}
+  .btn-mapa{display:inline-flex;align-items:center;gap:8px;margin-top:14px;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--azul);color:var(--azul);font-weight:600;font-size:14px;text-decoration:none}
+  .btn-mapa:hover{background:var(--azul);color:#fff}
+  .prazo .grande{color:var(--azul)}
+
+  .rsvp{margin-top:22px;display:grid;gap:18px}
+  @media (min-width:860px){.rsvp{grid-template-columns:1.25fr .9fr;align-items:start}}
+  .form-cartao{padding:28px 22px}
+  @media (min-width:560px){.form-cartao{padding:34px 32px}}
+  h2{margin:0;font:600 clamp(30px,7vw,40px)/1.1 var(--serif);color:var(--tinta)}
+  h2 em{font-family:var(--script);font-style:normal;font-weight:400;color:var(--royal);font-size:1.15em}
+  .sub{margin:8px 0 22px;color:var(--texto-2)}
+  .campo{margin-bottom:16px}
+  .campo label,.legenda{display:block;margin-bottom:6px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--tinta)}
+  .campo input,.campo textarea{width:100%;min-height:52px;padding:13px 15px;border:1.5px solid var(--linha);border-radius:12px;background:#FBFCFF;color:var(--tinta);font:400 16px/1.4 var(--sans);transition:border-color .2s,box-shadow .2s}
+  .campo textarea{min-height:92px;resize:vertical}
+  .campo input:focus,.campo textarea:focus{outline:none;border-color:var(--royal);box-shadow:0 0 0 4px rgba(28,79,168,.14);background:#fff}
+  .campo input[aria-invalid="true"]{border-color:var(--erro)}
+  .opc{font-weight:400;color:var(--texto-2)}
+  .err{margin:6px 0 0;font-size:13.5px;color:var(--erro)}
+  fieldset{border:0;margin:0 0 16px;padding:0}
+  .escolhas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .escolha{position:relative}
+  .escolha input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .escolha span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:74px;padding:12px;border:1.5px solid var(--linha);border-radius:14px;background:#FBFCFF;text-align:center;font-weight:600;color:var(--tinta);transition:all .2s}
+  .escolha span small{font-weight:400;font-size:12.5px;color:var(--texto-2)}
+  .escolha input:checked + span{border-color:var(--azul);background:linear-gradient(180deg,#0F2F72,#0A2458);color:#fff;box-shadow:0 10px 24px -14px rgba(13,42,102,.9)}
+  .escolha input:checked + span small{color:#C9D8F5}
+  .escolha input:focus-visible + span{outline:3px solid var(--ouro-2);outline-offset:3px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .enviar{width:100%;min-height:58px;margin-top:6px;border:0;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#1C4FA8,#0D2A66);color:#fff;font:600 16px/1 var(--sans);letter-spacing:.04em;box-shadow:0 14px 30px -16px rgba(13,42,102,.9);transition:filter .2s}
+  .enviar:hover{filter:brightness(1.08)}
+  .enviar:disabled{opacity:.7;cursor:wait}
+  .falha{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#FBECE9;color:#8E3529;font-size:14.5px}
+  .privacidade{margin:14px 0 0;font-size:12.5px;color:var(--texto-2);text-align:center}
+
+  .lado{display:grid;gap:14px}
+  .aviso{background:linear-gradient(160deg,var(--marinho),var(--azul));color:var(--gelo);border:0}
+  .aviso .rot{color:var(--ouro-2)}
+  .aviso h3{margin:0;font:600 24px/1.2 var(--serif);color:#fff}
+  .aviso p{margin:8px 0 0;font-size:15px}
+  .aviso strong{color:#fff}
+  .zap{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:12px;padding:12px 16px;border-radius:14px;text-decoration:none;font-weight:600;font-size:14.5px;line-height:1.3;transition:transform .15s}
+  .zap:hover{transform:translateY(-1px)}
+  .zap svg{width:20px;height:20px;flex-shrink:0}
+  .zap--claro{background:#fff;color:var(--marinho)}
+  .zap--vazado{border:1.5px solid rgba(232,240,255,.5);color:#fff}
+  .tel{margin:14px 0 0;font-size:13.5px;color:rgba(232,240,255,.8)}
+
+  /* Resposta enviada */
+  .feito{text-align:center;padding:40px 24px}
+  .feito .selo{width:74px;height:74px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#1C4FA8,#0D2A66);color:#fff;box-shadow:0 0 0 8px #E8F0FF}
+  .feito .selo svg{width:34px;height:34px}
+  .feito h2{margin-bottom:8px}
+  .feito p{color:var(--texto-2);margin:0 auto;max-width:28em}
+  .agenda{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+  .agenda a,.agenda button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);font:600 14px/1 var(--sans);text-decoration:none;cursor:pointer}
+  .agenda a.cheio{background:var(--azul);color:#fff}
+  .link{background:none;border:0;padding:10px;margin-top:14px;color:var(--texto-2);font:500 14px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+  footer{padding:34px 20px 46px;text-align:center;color:var(--texto-2);font-size:13.5px}
+  footer .frase{display:block;margin-bottom:6px;font:400 30px/1.1 var(--script);color:var(--azul)}
+  .teste{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;padding:6px 14px;border-radius:999px;background:var(--marinho);color:#fff;font-size:13px}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .estrelas i,.fogo,.rastro{animation:none}
+    .fogo{opacity:.55;transform:scale(1)}
+    .rastro{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="capa" id="topo">
+  <div class="estrelas" id="estrelas" aria-hidden="true"></div>
+  <div class="fogos" id="fogos" aria-hidden="true"></div>
+
+  <img class="logo" src="/assets/logo-gpm.png" alt="Grupo GPM" width="789" height="287">
+  <p class="olho">Confraternização Grupo GPM</p>
+  <p class="happy" aria-hidden="true">Happy</p>
+  <h1 class="ny"><span class="sr">Happy </span>New Year</h1>
+  <p class="ano">2026 · 2027</p>
+  <p class="titulo">Um ano de muito trabalho, conquistas e gente boa. <em>Vamos celebrar juntos.</em></p>
+  <ul class="resumo">
+    <li><strong>21 de dezembro</strong> · segunda-feira</li>
+    <li><strong>12h</strong> · meio-dia</li>
+    <li><strong>Casa 387</strong> · Joá</li>
+  </ul>
+  <a class="cta" href="#confirmar">Confirmar presença
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 1v11M2.5 7.5 7 12l4.5-4.5"/></svg>
+  </a>
+  <p class="contagem" id="contagem"></p>
+</header>
+
+<main>
+  <section class="detalhes" aria-label="Informações da festa">
+    <article class="cartao">
+      <div class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
+      <p class="rot">Quando</p>
+      <p class="grande">21 de dezembro</p>
+      <p class="meio">Segunda-feira, a partir do meio-dia (12h).</p>
+    </article>
+    <article class="cartao">
+      <div class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+      <p class="rot">Onde</p>
+      <p class="grande">Casa 387</p>
+      <p class="meio">Rua Professor Júlio Lohman, 387 — Joá, Rio de Janeiro - RJ</p>
+      <a class="btn-mapa" id="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Professor%20J%C3%BAlio%20Lohman%2C%20387%2C%20Jo%C3%A1%2C%20Rio%20de%20Janeiro%20-%20RJ" target="_blank" rel="noopener noreferrer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18 3 21V6l6-3 6 3 6-3v15l-6 3-6-3Z"/><path d="M9 3v15M15 6v15"/></svg>
+        Abrir no Google Maps
+      </a>
+    </article>
+    <article class="cartao prazo">
+      <div class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <p class="rot">Confirme até</p>
+      <p class="grande">Quinta, 17/12</p>
+      <p class="meio">Às 23h59. Temos lugar para 45 convidados, então sua resposta ajuda muito na organização.</p>
+    </article>
+  </section>
+
+  <section class="rsvp" id="confirmar" aria-label="Confirmação de presença">
+    <div class="cartao form-cartao">
+
+      <!-- Formulário -->
+      <div id="bloco-form">
+        <h2>Você vem <em>celebrar?</em></h2>
+        <p class="sub">Leva menos de um minuto. Confirme até quinta-feira, 17/12, às 23h59.</p>
+        <form id="form" novalidate>
+          <div class="campo">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" maxlength="120" required aria-describedby="nome-err">
+            <p class="err" id="nome-err" hidden></p>
+          </div>
+          <div class="campo">
+            <label for="whatsapp">WhatsApp</label>
+            <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(21) 99999-9999" required aria-describedby="whatsapp-err">
+            <p class="err" id="whatsapp-err" hidden></p>
+          </div>
+          <fieldset aria-describedby="resposta-err">
+            <legend class="legenda">Você vai à festa?</legend>
+            <div class="escolhas">
+              <label class="escolha"><input type="radio" name="resposta" value="sim"><span>Sim, estarei lá! <small>Conte comigo</small></span></label>
+              <label class="escolha"><input type="radio" name="resposta" value="nao"><span>Não poderei ir <small>Fica para a próxima</small></span></label>
+            </div>
+            <p class="err" id="resposta-err" hidden></p>
+          </fieldset>
+          <div class="campo">
+            <label for="recado">Recado para a organização <span class="opc">(opcional)</span></label>
+            <textarea id="recado" name="recado" maxlength="500" placeholder="Restrição alimentar, por exemplo"></textarea>
+          </div>
+          <input class="hp" type="text" name="_gotcha" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button class="enviar" type="submit" id="enviar">Enviar minha resposta</button>
+          <p class="falha" id="falha" role="alert" hidden>Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a Gabi pelo WhatsApp.</p>
+          <p class="privacidade">Seu nome e WhatsApp são usados só para a lista da festa.</p>
+        </form>
+      </div>
+
+      <!-- Prazo encerrado -->
+      <div class="feito" id="bloco-encerrado" hidden>
+        <h2>Confirmações <em>encerradas</em></h2>
+        <p>O prazo para confirmar terminou na quinta-feira, 17/12, às 23h59. Se ainda precisar falar sobre a festa, chame a Gabi no WhatsApp.</p>
+      </div>
+
+      <!-- Resposta enviada -->
+      <div class="feito" id="bloco-feito" hidden tabindex="-1">
+        <div class="selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <h2 id="feito-titulo">Presença <em>confirmada!</em></h2>
+        <p id="feito-texto">Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá.</p>
+        <div class="agenda" id="agenda">
+          <a class="cheio" id="agenda-google" href="#" target="_blank" rel="noopener noreferrer">Salvar no Google Agenda</a>
+          <button type="button" id="agenda-ics">Salvar na agenda do celular</button>
+        </div>
+        <button type="button" class="link" id="mudar">Mudei de ideia: responder de novo</button>
+      </div>
+    </div>
+
+    <aside class="lado">
+      <div class="cartao aviso">
+        <p class="rot">Acompanhante</p>
+        <h3>Quer levar alguém?</h3>
+        <p>A festa tem lugar para <strong>45 convidados</strong>. Para levar um acompanhante, fale antes com a Gabi, que cuida da lista.</p>
+        <a class="zap zap--claro" id="zap-acomp" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Gabi, quero levar um acompanhante
+        </a>
+      </div>
+      <div class="cartao aviso">
+        <p class="rot">Dúvidas</p>
+        <h3>Ficou com alguma dúvida?</h3>
+        <p>Chame a Gabi no WhatsApp.</p>
+        <a class="zap zap--vazado" id="zap-duvida" href="#" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Gabi, tenho uma dúvida sobre a festa
+        </a>
+        <p class="tel">WhatsApp da Gabi: (21) 96647-4253</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <span class="frase">Feliz Ano Novo!</span>
+  Grupo GPM · Essência humana, potencial artificial.
+</footer>
+
+<div class="teste" id="aviso-teste" hidden>Modo de teste · nada é enviado</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ============================ CONFIGURAÇÃO ============================ */
+  var FORM = "https://formspree.io/f/xaeeyrdb";
+  var ZAP = "5521966474253";                                  // WhatsApp da Gabi
+  var PRAZO = new Date("2026-12-17T23:59:59-03:00");          // fim das confirmações (Brasília)
+  var FESTA = new Date("2026-12-21T12:00:00-03:00");          // início da festa
+  var LOCAL = "Casa 387 · Rua Professor Júlio Lohman, 387 — Joá, Rio de Janeiro - RJ";
+  /* ===================================================================== */
+
+  var TESTE = /[?&]teste\b/.test(location.search) || location.protocol === "file:";
+  var CHAVE = TESTE ? "gpm-confra2026-teste" : "gpm-confra2026";
+  var $ = function(s){ return document.querySelector(s); };
+  if (TESTE) $("#aviso-teste").hidden = false;
+  if (/[?&]zerar\b/.test(location.search)) { try { localStorage.removeItem(CHAVE); } catch(e){} }
+
+  /* ---------- Links do WhatsApp ---------- */
+  function zap(texto){ return "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(texto); }
+  $("#zap-acomp").href = zap("Gabi, quero levar um acompanhante para a festa.");
+  $("#zap-duvida").href = zap("Gabi, tenho uma dúvida sobre a festa.");
+
+  /* ---------- Estrelas e fogos (só enfeite) ---------- */
+  var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function(){
+    var c = $("#estrelas"), n = window.innerWidth < 600 ? 55 : 110;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement("i");
+      if (Math.random() < .18) s.className = "g";
+      s.style.left = (Math.random() * 100) + "%";
+      s.style.top = (Math.random() * 85) + "%";
+      s.style.animationDelay = (Math.random() * 3.5) + "s";
+      c.appendChild(s);
+    }
+    var f = $("#fogos");
+    var pos = window.innerWidth < 600
+      ? [[18,16,140,"",0],[82,12,120,"ouro",1.6],[50,8,110,"",3.1],[14,44,90,"ouro",4.4],[86,40,100,"",2.3]]
+      : [[14,22,230,"",0],[86,18,210,"ouro",1.5],[30,8,150,"ouro",3],[70,7,170,"",4.2],[8,58,130,"",2.2],[92,55,150,"ouro",3.6],[50,4,120,"",5.2]];
+    pos.forEach(function(p){
+      var d = (5.6 + Math.random() * 1.6).toFixed(2) + "s";
+      var b = document.createElement("div");
+      b.className = "fogo" + (p[3] ? " " + p[3] : "");
+      b.style.left = p[0] + "%"; b.style.top = p[1] + "%";
+      b.style.setProperty("--t", p[2] + "px"); b.style.setProperty("--d", d); b.style.setProperty("--a", p[4] + "s");
+      var raios = 28;
+      for (var k = 0; k < raios; k++) {
+        var r = document.createElement("span");
+        r.style.transform = "rotate(" + (k * 360 / raios) + "deg)";
+        r.style.height = (k % 2 ? 42 : 50) + "%";
+        b.appendChild(r);
+      }
+      b.appendChild(document.createElement("b"));
+      f.appendChild(b);
+      if (!reduz) {
+        var t = document.createElement("i");
+        t.className = "rastro"; t.style.left = p[0] + "%";
+        t.style.setProperty("--d", d); t.style.setProperty("--a", (p[4] - .9) + "s");
+        f.appendChild(t);
+      }
+    });
+  })();
+
+  /* ---------- Contagem regressiva ---------- */
+  function contar(){
+    var agora = new Date(), el = $("#contagem");
+    var ms = FESTA - agora;
+    if (ms <= 0) { el.textContent = "É hoje! Feliz Ano Novo."; return; }
+    var dias = Math.floor(ms / 864e5), horas = Math.floor(ms % 864e5 / 36e5);
+    el.textContent = "";
+    var t = document.createElement("strong");
+    t.textContent = dias > 0 ? dias + (dias === 1 ? " dia" : " dias") + (horas ? " e " + horas + (horas === 1 ? " hora" : " horas") : "") : horas + (horas === 1 ? " hora" : " horas");
+    el.appendChild(document.createTextNode("Faltam "));
+    el.appendChild(t);
+    el.appendChild(document.createTextNode(" para a festa"));
+  }
+  contar(); setInterval(contar, 60000);
+
+  /* ---------- Agenda ---------- */
+  var TITULO = "Confraternização Grupo GPM";
+  var INI = "20261221T150000Z", FIM = "20261221T210000Z";   // 12h às 18h (Brasília)
+  $("#agenda-google").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(TITULO) +
+    "&dates=" + INI + "/" + FIM + "&location=" + encodeURIComponent(LOCAL) +
+    "&details=" + encodeURIComponent("Confraternização de fim de ano do Grupo GPM. Início ao meio-dia.");
+  $("#agenda-ics").addEventListener("click", function(){
+    var ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Grupo GPM//Confraternizacao//PT","BEGIN:VEVENT",
+      "UID:confraternizacao-2026@gpmintegracao.com.br","DTSTAMP:" + new Date().toISOString().replace(/[-:]/g,"").slice(0,15) + "Z",
+      "DTSTART:" + INI, "DTEND:" + FIM, "SUMMARY:" + TITULO, "LOCATION:" + LOCAL.replace(/,/g,"\\,"),
+      "DESCRIPTION:Confraternização de fim de ano do Grupo GPM. Início ao meio-dia.","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    var url = URL.createObjectURL(new Blob([ics], { type:"text/calendar;charset=utf-8" }));
+    var a = document.createElement("a"); a.href = url; a.download = "confraternizacao-gpm.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+
+  /* ---------- Formulário ---------- */
+  function digitos(v){ return String(v || "").replace(/\D/g, "").slice(0, 11); }
+  function mascara(v){
+    var d = digitos(v); if (!d) return "";
+    if (d.length <= 2) return "(" + d;
+    var ddd = d.slice(0,2), r = d.slice(2);
+    if (d.length <= 6) return "(" + ddd + ") " + r;
+    if (d.length <= 10) return "(" + ddd + ") " + r.slice(0,4) + "-" + r.slice(4);
+    return "(" + ddd + ") " + r.slice(0,5) + "-" + r.slice(5);
+  }
+  function telValido(d){ return /^[1-9][1-9]\d{8,9}$/.test(d) && (d.length === 10 || d.charAt(2) === "9"); }
+  $("#whatsapp").addEventListener("input", function(){ this.value = mascara(this.value); });
+
+  function erro(id, msg){
+    var e = $("#" + id + "-err"), inp = document.getElementById(id);
+    e.textContent = msg || ""; e.hidden = !msg;
+    if (inp && inp.tagName === "INPUT") { if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+  }
+  $("#form").addEventListener("input", function(e){ if (e.target.id === "nome" || e.target.id === "whatsapp") erro(e.target.id, ""); });
+  $("#form").addEventListener("change", function(e){ if (e.target.name === "resposta") erro("resposta", ""); });
+
+  function resposta(){ var r = document.querySelector('input[name="resposta"]:checked'); return r ? r.value : ""; }
+
+  function ler(){ try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch(e){ return null; } }
+  function gravar(v){ try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch(e){} }
+
+  function mostrarFeito(r, focar){
+    $("#bloco-form").hidden = true; $("#bloco-encerrado").hidden = true; $("#bloco-feito").hidden = false;
+    var sim = r === "sim";
+    $("#feito-titulo").textContent = "";
+    $("#feito-titulo").appendChild(document.createTextNode(sim ? "Presença " : "Resposta "));
+    var em = document.createElement("em"); em.textContent = sim ? "confirmada!" : "recebida";
+    $("#feito-titulo").appendChild(em);
+    $("#feito-texto").textContent = sim
+      ? "Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá."
+      : "Obrigado por avisar. Vamos sentir sua falta! Se os planos mudarem até quinta-feira, é só responder de novo.";
+    $("#agenda").hidden = !sim;
+    $("#mudar").hidden = new Date() > PRAZO;
+    if (focar) $("#bloco-feito").focus();
+  }
+
+  $("#form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var falha = $("#falha"), botao = $("#enviar");
+    falha.hidden = true;
+    if (botao.disabled) return;
+    if (new Date() > PRAZO && !TESTE) { abrirEncerrado(); return; }
+    var nome = $("#nome").value.trim().replace(/\s+/g, " ");
+    var tel = digitos($("#whatsapp").value), r = resposta(), primeiro = null;
+    function marca(id, msg){ erro(id, msg); if (msg && !primeiro) primeiro = id; }
+    marca("nome", nome.split(" ").length < 2 || nome.length < 5 ? "Escreva seu nome e sobrenome." : "");
+    marca("whatsapp", !telValido(tel) ? "Escreva seu WhatsApp com DDD, por exemplo (21) 99999-9999." : "");
+    marca("resposta", !r ? "Escolha uma das opções." : "");
+    if (primeiro) { (primeiro === "resposta" ? document.querySelector('input[name="resposta"]') : document.getElementById(primeiro)).focus(); return; }
+
+    var dados = {
+      _subject: "Confraternização GPM · " + (r === "sim" ? "SIM" : "NÃO") + " · " + nome,
+      evento: "Confraternização Grupo GPM · 21/12/2026",
+      nome: nome, whatsapp: mascara(tel),
+      resposta: r === "sim" ? "Sim, estarei lá" : "Não poderei ir",
+      recado: $("#recado").value.trim() || "(sem recado)"
+    };
+    if ($("#hp").value) dados._gotcha = $("#hp").value;
+
+    botao.disabled = true; botao.textContent = "Enviando…";
+    var envio = TESTE
+      ? new Promise(function(ok){ console.info("[teste] envio simulado", dados); setTimeout(ok, 500); })
+      : fetch(FORM, { method:"POST", headers:{ "Accept":"application/json", "Content-Type":"application/json" }, body: JSON.stringify(dados) })
+          .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); });
+    envio.then(function(){
+      gravar({ resposta: r });
+      $("#form").reset();
+      mostrarFeito(r, true);
+    }).catch(function(){
+      falha.hidden = false;
+    }).then(function(){
+      botao.disabled = false; botao.textContent = "Enviar minha resposta";
+    });
+  });
+
+  $("#mudar").addEventListener("click", function(){
+    $("#bloco-feito").hidden = true; $("#bloco-form").hidden = false; $("#nome").focus();
+  });
+
+  function abrirEncerrado(){ $("#bloco-form").hidden = true; $("#bloco-feito").hidden = true; $("#bloco-encerrado").hidden = false; }
+
+  /* ---------- Estado inicial ---------- */
+  var salvo = ler();
+  if (salvo && (salvo.resposta === "sim" || salvo.resposta === "nao")) mostrarFeito(salvo.resposta, false);
+  else if (new Date() > PRAZO && !TESTE) abrirEncerrado();
+})();
+</script>
+</body>
+</html>
