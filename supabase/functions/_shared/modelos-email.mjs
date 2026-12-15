@@ -22,7 +22,23 @@ export const TEXTOS = {
 };
 
 // Textos próprios por encontro (opcional). Ex.: { 'encontro-3': { duracao_horas: 3 } }
-export const POR_EVENTO = {};
+export const POR_EVENTO = {
+  'confraternizacao-2026': { duracao_horas: 6 },
+};
+
+// Textos do e-mail da FESTA (eventos do tipo 'festa', migration 0016/0017).
+export const TEXTOS_FESTA = {
+  assunto_sim: 'Presença confirmada · {titulo}',
+  assunto_espera: 'Você está na lista de espera · {titulo}',
+  assunto_nao: 'Recebemos sua resposta · {titulo}',
+  sim: 'Que alegria! Sua presença na nossa confraternização de fim de ano está confirmada.',
+  espera: 'Os lugares da festa foram todos preenchidos, mas guardamos o seu nome na lista de espera. Se abrir um lugar, avisamos você pelo WhatsApp.',
+  nao: 'Recebemos sua resposta: você não poderá ir à confraternização. Vamos sentir sua falta! Se os planos mudarem, é só responder este e-mail.',
+  mudanca: 'Precisa mudar alguma coisa? É só responder este e-mail.',
+  despedida: 'Um brinde a 2027!',
+  assinatura: 'Equipe do Grupo GPM',
+  mapa: 'https://www.google.com/maps/search/?api=1&query=Rua%20Professor%20J%C3%BAlio%20Lohman%2C%20387%2C%20Jo%C3%A1%2C%20Rio%20de%20Janeiro%20-%20RJ',
+};
 
 export function textosDo(slug) {
   return Object.assign({}, TEXTOS, POR_EVENTO[slug] || {});
@@ -85,9 +101,9 @@ export function ics(d) {
     'DTSTAMP:' + z(new Date()),
     'DTSTART:' + z(ini),
     'DTEND:' + z(fim),
-    'SUMMARY:' + e('Academia de Virtudes · ' + d.evento.titulo),
+    'SUMMARY:' + e(d.evento.tipo === 'festa' ? d.evento.titulo : 'Academia de Virtudes · ' + d.evento.titulo),
     'LOCATION:' + e(d.evento.local || ''),
-    'DESCRIPTION:' + e('Academia de Virtudes · Grupo GPM'),
+    'DESCRIPTION:' + e(d.evento.tipo === 'festa' ? 'Confraternização de fim de ano · Grupo GPM' : 'Academia de Virtudes · Grupo GPM'),
     'END:VEVENT', 'END:VCALENDAR',
   ];
   // Dobra linhas longas (75 caracteres) como pede a norma.
@@ -98,8 +114,9 @@ export function ics(d) {
   }).join('\r\n') + '\r\n';
 }
 
-// d = retorno de email_confirmacao_reservar (migration 0010)
+// d = retorno de email_confirmacao_reservar (migration 0010; tipo e confirmação desde a 0017)
 export function montarEmail(d) {
+  if (d.evento && d.evento.tipo === 'festa') return montarEmailFesta(d);
   const t = textosDo(d.evento.slug);
   const espera = d.situacao === 'lista_espera';
   const titulo = d.evento.titulo;
@@ -157,5 +174,60 @@ export function montarEmail(d) {
     '</table></td></tr></table></body></html>';
 
   const anexos = espera ? [] : [{ filename: 'academia-de-virtudes.ics', conteudo: ics(d), tipo: 'text/calendar' }];
+  return { assunto, texto, html, anexos };
+}
+
+// ---------- E-mail da festa (azul e dourado, como a página /confraternizacao/) ----------
+export function montarEmailFesta(d) {
+  const t = TEXTOS_FESTA;
+  const titulo = d.evento.titulo;
+  const nao = d.confirmacao === 'nao_vai';
+  const espera = !nao && d.situacao === 'lista_espera';
+  const sim = !nao && !espera;
+  const assunto = trocar(sim ? t.assunto_sim : espera ? t.assunto_espera : t.assunto_nao, { titulo });
+  const quando = dataPorExtenso(d.evento.data_inicio, d.evento.data_fim);
+  const local = d.evento.local || 'a confirmar';
+  const frase = sim ? t.sim : espera ? t.espera : t.nao;
+
+  const txt = ['Olá, ' + d.primeiro_nome + '.', '', frase, ''];
+  if (sim) {
+    txt.push('Quando: ' + quando, 'Onde: ' + local);
+    if (d.acompanhante_nome) txt.push('Acompanhante: ' + d.acompanhante_nome);
+    txt.push('Como chegar: ' + t.mapa, '', t.mudanca, '');
+  }
+  txt.push(t.despedida, t.assinatura);
+  const texto = txt.join('\n');
+
+  const p = (conteudo, extra) => '<p style="margin:0 0 18px;font:400 16px/1.6 Arial,sans-serif;color:#0A1628' + (extra || '') + '">' + conteudo + '</p>';
+  const linha = (rotulo, valor) =>
+    '<tr><td style="padding:7px 0;color:#1C4FA8;font:600 12px/1.4 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;width:150px;padding-right:12px;vertical-align:top">' + esc(rotulo) +
+    '</td><td style="padding:7px 0;color:#0A1628;font:400 16px/1.5 Arial,sans-serif">' + esc(valor) + '</td></tr>';
+  let corpo = p('Olá, ' + esc(d.primeiro_nome) + '.', ';font-size:17px') + p(esc(frase), ';font-size:17px');
+  if (sim) {
+    corpo += '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-top:1px solid #DCE4F2;border-bottom:1px solid #DCE4F2;margin:0 0 22px;padding:8px 0">' +
+      linha('Quando', quando) + linha('Onde', local) + (d.acompanhante_nome ? linha('Acompanhante', d.acompanhante_nome) : '') + '</table>' +
+      '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 22px"><tr><td style="border-radius:999px;background:#0D2A66">' +
+      '<a href="' + esc(t.mapa) + '" style="display:inline-block;padding:13px 24px;font:600 15px/1 Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:999px">Como chegar (Google Maps)</a>' +
+      '</td></tr></table>' + p(esc(t.mudanca), ';color:#4A5672;font-size:15px');
+  }
+  corpo += '<p style="margin:0;font:400 16px/1.6 Arial,sans-serif;color:#0A1628">' + esc(t.despedida) + '<br>' + esc(t.assinatura) + '</p>';
+
+  const html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light"><title>' + esc(assunto) + '</title></head>' +
+    '<body style="margin:0;padding:0;background:#EEF3FB">' +
+    '<div style="display:none;max-height:0;overflow:hidden">' + esc(sim ? 'Sua presença está confirmada.' : espera ? 'Você está na lista de espera.' : 'Recebemos sua resposta.') + '</div>' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#EEF3FB"><tr><td align="center" style="padding:24px 12px">' +
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background:#ffffff;border-radius:12px;overflow:hidden">' +
+    '<tr><td align="center" style="background:#0D2A66;background-image:linear-gradient(180deg,#071636,#0D2A66 60%,#1C4FA8);padding:34px 28px 30px">' +
+    '<p style="margin:0;color:#E2C46A;font:600 11px/1.4 Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase">Confraternização Grupo GPM</p>' +
+    '<p style="margin:12px 0 0;color:#ffffff;font:400 16px/1 Georgia,\'Times New Roman\',serif;letter-spacing:.4em;text-transform:uppercase">Happy</p>' +
+    '<p style="margin:4px 0 0;color:#ffffff;font:italic 400 44px/1.1 Georgia,\'Times New Roman\',serif">New Year</p>' +
+    '<p style="margin:12px 0 0;color:#E2C46A;font:600 15px/1 Georgia,\'Times New Roman\',serif;letter-spacing:.25em">2026 · 2027</p></td></tr>' +
+    '<tr><td style="padding:30px 28px 32px">' + corpo + '</td></tr>' +
+    '<tr><td style="padding:16px 28px;background:#F6F8FD;color:#4A5672;font:400 12px/1.5 Arial,sans-serif">' +
+    'Você recebeu este e-mail porque respondeu ao convite da confraternização de fim de ano do Grupo GPM. Para falar com a organização, é só responder.</td></tr>' +
+    '</table></td></tr></table></body></html>';
+
+  const anexos = sim ? [{ filename: 'confraternizacao-gpm.ics', conteudo: ics(d), tipo: 'text/calendar' }] : [];
   return { assunto, texto, html, anexos };
 }

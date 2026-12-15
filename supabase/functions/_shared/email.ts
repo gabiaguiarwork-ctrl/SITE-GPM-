@@ -46,6 +46,10 @@ export async function enviarConfirmacao(
   let resultado: ResultadoEmail = 'falhou';
   try {
     const m = montarEmail(d);
+    const festa = d.evento?.tipo === 'festa';
+    let remetente = Deno.env.get('EMAIL_REMETENTE') || REMETENTE_PADRAO;
+    // Festa: mesmo endereço verificado, com o nome "Grupo GPM".
+    if (festa) remetente = 'Grupo GPM <' + (/<([^>]+)>/.exec(remetente)?.[1] ?? remetente) + '>';
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -53,7 +57,7 @@ export async function enviarConfirmacao(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: Deno.env.get('EMAIL_REMETENTE') || REMETENTE_PADRAO,
+        from: remetente,
         to: [d.email],
         reply_to: Deno.env.get('EMAIL_RESPONDER_PARA') || RESPONDER_PADRAO,
         subject: m.assunto,
@@ -62,7 +66,7 @@ export async function enviarConfirmacao(
         attachments: m.anexos.map((a: { filename: string; conteudo: string; tipo: string }) => ({
           filename: a.filename, content: base64(a.conteudo), content_type: a.tipo,
         })),
-        tags: [{ name: 'tipo', value: 'confirmacao_inscricao' }],
+        tags: [{ name: 'tipo', value: festa ? 'confirmacao_festa' : 'confirmacao_inscricao' }],
       }),
       signal: AbortSignal.timeout(10_000),
     });

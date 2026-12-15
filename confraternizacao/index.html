@@ -4,7 +4,8 @@
   Endereço: gpmintegracao.com.br/confraternizacao/  (link enviado aos convidados; fora do menu, noindex)
   Festa: segunda-feira, 21/12/2026, 12h · Casa 387 · Rua Professor Júlio Lohman, 387, Joá, Rio de Janeiro (RJ).
   Confirmação até quinta-feira, 17/12/2026, 23h59 (horário de Brasília). Depois disso o formulário fecha sozinho.
-  Quem confirma "sim" pode informar um acompanhante (campo único). Dúvidas: botão do WhatsApp da organização.
+  Quem confirma "sim" pode informar um acompanhante (campo único). Uma resposta por WhatsApp (o portal recusa a segunda)
+  e e-mail obrigatório: o portal manda a confirmação por e-mail (Resend). Dúvidas: botão do WhatsApp da organização.
   Destino: portal (Edge Function "confraternizacao" → evento "confraternizacao-2026", migration 0016), com CAPTCHA Turnstile.
   Plano B, se o portal falhar: Formspree xaeeyrdb. Assunto "Confraternização GPM · SIM (+1)/NÃO · Nome".
   No aparelho fica guardada só a resposta (sim/não), nunca nome ou telefone.
@@ -270,6 +271,11 @@
             <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(21) 99999-9999" required aria-describedby="whatsapp-err">
             <p class="err" id="whatsapp-err" hidden></p>
           </div>
+          <div class="campo">
+            <label for="email">E-mail <span class="opc">(para receber a confirmação)</span></label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="seu@email.com" required aria-describedby="email-err">
+            <p class="err" id="email-err" hidden></p>
+          </div>
           <fieldset aria-describedby="resposta-err">
             <legend class="legenda">Você vai à festa?</legend>
             <div class="escolhas">
@@ -294,7 +300,7 @@
           <div class="captcha" id="captcha"></div>
           <button class="enviar" type="submit" id="enviar">Enviar minha resposta</button>
           <p class="falha" id="falha" role="alert" hidden>Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a gente pelo WhatsApp.</p>
-          <p class="privacidade">Os nomes e o WhatsApp são usados só para a lista da festa.</p>
+          <p class="privacidade">Os nomes, o WhatsApp e o e-mail são usados só para a lista da festa.</p>
         </form>
       </div>
 
@@ -313,7 +319,6 @@
           <a class="cheio" id="agenda-google" href="#" target="_blank" rel="noopener noreferrer">Salvar no Google Agenda</a>
           <button type="button" id="agenda-ics">Salvar na agenda do celular</button>
         </div>
-        <button type="button" class="link" id="mudar">Mudei de ideia: responder de novo</button>
       </div>
     </div>
 
@@ -462,7 +467,7 @@
     e.textContent = msg || ""; e.hidden = !msg;
     if (inp && inp.tagName === "INPUT") { if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
   }
-  $("#form").addEventListener("input", function(e){ if (/^(nome|whatsapp|acompanhante)$/.test(e.target.id)) erro(e.target.id, ""); });
+  $("#form").addEventListener("input", function(e){ if (/^(nome|whatsapp|email|acompanhante)$/.test(e.target.id)) erro(e.target.id, ""); });
   function levaAcomp(){ var l = document.querySelector('input[name="leva"]:checked'); return resposta() === "sim" && l && l.value === "sim"; }
   function ajustarAcomp(){
     $("#acomp").hidden = resposta() !== "sim";
@@ -482,7 +487,7 @@
   function ler(){ try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch(e){ return null; } }
   function gravar(v){ try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch(e){} }
 
-  function mostrarFeito(r, focar, acomp, espera){
+  function mostrarFeito(r, focar, acomp, espera, email){
     $("#bloco-form").hidden = true; $("#bloco-encerrado").hidden = true; $("#bloco-feito").hidden = false;
     var sim = r === "sim" && !espera;
     $("#feito-titulo").textContent = "";
@@ -493,9 +498,9 @@
       ? "Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá." + (acomp ? " " + acomp + " já está na lista com você." : "")
       : espera
       ? "Os lugares da festa foram todos preenchidos, mas guardamos o seu nome. Se abrir um lugar, avisamos você pelo WhatsApp."
-      : "Obrigado por avisar. Vamos sentir sua falta! Se os planos mudarem até quinta-feira, é só responder de novo.";
+      : "Obrigado por avisar. Vamos sentir sua falta! Se os planos mudarem, fale com a gente pelo WhatsApp.";
+    if (email) $("#feito-texto").appendChild(document.createTextNode(" Enviamos a confirmação para o seu e-mail."));
     $("#agenda").hidden = !sim;
-    $("#mudar").hidden = new Date() > PRAZO;
     if (focar) $("#bloco-feito").focus();
   }
 
@@ -542,20 +547,21 @@
       return fetch(PORTAL, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" }, body: JSON.stringify(corpo) })
         .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(j){
           if (res.ok && j.ok) return j.situacao || "inscrito";
-          // Respostas do portal que o plano B não resolve: prazo, lotação, dados.
-          if (j.erro === "encerradas" || j.erro === "lotado" || j.erro === "dados") throw erroDefinitivo(j.erro);
+          // Respostas do portal que o plano B não resolve: prazo, lotação, dados, WhatsApp repetido.
+          if (j.erro === "encerradas" || j.erro === "lotado" || j.erro === "dados" || j.erro === "ja_inscrito") throw erroDefinitivo(j.erro);
           throw new Error("portal " + res.status);
         }); });
     });
   }
   function enviarFormspree(dados){
     return fetch(FORM, { method:"POST", headers:{ "Accept":"application/json", "Content-Type":"application/json" }, body: JSON.stringify(dados) })
-      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); return "inscrito"; });
+      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); return "reserva"; });
   }
   function salvar(portal, reserva){
     if (TESTE) {
       console.info("[teste] envio simulado", { portal: portal, reserva: reserva });
       var sim = /[?&]espera\b/.test(location.search) ? "lista_espera" : (portal.resposta === "sim" ? "inscrito" : "nao_vai");
+      if (/[?&]repetido\b/.test(location.search)) return new Promise(function(ok, nok){ setTimeout(function(){ nok(erroDefinitivo("ja_inscrito")); }, 500); });
       return new Promise(function(ok){ setTimeout(function(){ ok(sim); }, 500); });
     }
     return enviarPortal(portal).then(function(sit){ reiniciarCaptcha(); return sit; }, function(e){
@@ -577,6 +583,8 @@
     function marca(id, msg){ erro(id, msg); if (msg && !primeiro) primeiro = id; }
     marca("nome", nome.split(" ").length < 2 || nome.length < 5 ? "Escreva seu nome e sobrenome." : "");
     marca("whatsapp", !telValido(tel) ? "Escreva seu WhatsApp com DDD, por exemplo (21) 99999-9999." : "");
+    var mail = $("#email").value.trim().toLowerCase();
+    marca("email", !/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(mail) ? "Escreva um e-mail válido, por exemplo nome@email.com." : "");
     marca("resposta", !r ? "Escolha uma das opções." : "");
     var acomp = levaAcomp() ? $("#acompanhante").value.trim().replace(/\s+/g, " ") : "";
     marca("acompanhante", levaAcomp() && (acomp.split(" ").length < 2 || acomp.length < 5) ? "Escreva o nome e o sobrenome do acompanhante." : "");
@@ -585,13 +593,13 @@
     var dados = {
       _subject: "Confraternização GPM · " + (r === "sim" ? (acomp ? "SIM +1" : "SIM") : "NÃO") + " · " + nome,
       evento: "Confraternização Grupo GPM · 21/12/2026",
-      nome: nome, whatsapp: mascara(tel),
+      nome: nome, whatsapp: mascara(tel), email: mail,
       resposta: r === "sim" ? "Sim, estarei lá" : "Não poderei ir",
       acompanhante: r === "sim" ? (acomp || "(sem acompanhante)") : "—"
     };
     if ($("#hp").value) dados._gotcha = $("#hp").value;
 
-    var portal = { nome: nome, whatsapp: tel, resposta: r, acompanhante_nome: acomp };
+    var portal = { nome: nome, whatsapp: tel, email: mail, resposta: r, acompanhante_nome: acomp };
     if ($("#hp").value) portal._gotcha = $("#hp").value;
 
     botao.disabled = true; botao.textContent = "Enviando…";
@@ -599,22 +607,20 @@
       var espera = sit === "lista_espera";
       gravar({ resposta: r, espera: espera });
       $("#form").reset(); ajustarAcomp();
-      mostrarFeito(r, true, espera ? "" : acomp, espera);
+      mostrarFeito(r, true, espera ? "" : acomp, espera, sit !== "reserva");
     }).catch(function(e){
       if (e && e.erro === "encerradas") { abrirEncerrado(); return; }
-      falha.textContent = e && e.erro === "lotado"
+      falha.textContent = e && e.erro === "ja_inscrito"
+        ? "Este WhatsApp já respondeu ao convite, e cada pessoa responde uma vez só. A confirmação foi enviada para o e-mail informado na primeira resposta. Para mudar alguma coisa, fale com a gente pelo WhatsApp."
+        : e && e.erro === "lotado"
         ? "Os lugares da festa se esgotaram. Fale com a gente pelo WhatsApp."
         : e && e.erro === "dados"
-        ? "Confira o nome e o WhatsApp e envie de novo."
+        ? "Confira o nome, o WhatsApp e o e-mail e envie de novo."
         : "Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a gente pelo WhatsApp.";
       falha.hidden = false;
     }).then(function(){
       botao.disabled = false; botao.textContent = "Enviar minha resposta";
     });
-  });
-
-  $("#mudar").addEventListener("click", function(){
-    $("#bloco-feito").hidden = true; $("#bloco-form").hidden = false; $("#nome").focus();
   });
 
   function abrirEncerrado(){ $("#bloco-form").hidden = true; $("#bloco-feito").hidden = true; $("#bloco-encerrado").hidden = false; }
