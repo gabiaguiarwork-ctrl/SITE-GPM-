@@ -53,7 +53,8 @@
 
   var ROT_STATUS = { inscrito: 'Inscrito', lista_espera: 'Lista de espera', cancelado: 'Cancelado' };
   var ROT_CONF = { sim: 'Sim', aguardando: 'Aguardando', nao_vai: 'Não vai' };
-  var ROT_EMAIL = { enviado: 'Enviado', falhou: 'Falhou', nao_enviado: 'Não enviado' };
+  var ROT_EMAIL = { enviado: 'Enviado', falhou: 'Falhou', nao_enviado: 'Não enviado', sem_email: 'Sem e-mail' };
+  function ehFesta() { var e = evento(); return !!(e && e.tipo === 'festa'); }
 
   function selo(texto, classe) { return h('span', { class: 'ac-selo ac-selo--mini ' + classe }, texto); }
   function seloSituacao(i) {
@@ -210,7 +211,7 @@
     lista.forEach(function (i) {
       var pessoa = h('div', { class: 'in-pessoa' },
         h('strong', null, i.nome),
-        h('span', { class: 'ac-meta' }, telefone(i.whatsapp) + ' · ' + i.email),
+        h('span', { class: 'ac-meta' }, [telefone(i.whatsapp), i.email].filter(Boolean).join(' · ')),
         h('span', { class: 'ac-meta' }, [i.cargo, i.empresa].filter(Boolean).join(' · ')),
         h('span', { class: 'in-selos' },
           i.equipe_gpm ? selo('Equipe GPM', 'in-selo--info') : null,
@@ -225,7 +226,7 @@
 
       var email = h('div', { class: 'in-email' }, selo(ROT_EMAIL[i.email_confirmacao_status] || i.email_confirmacao_status,
         'in-selo--email-' + i.email_confirmacao_status.replace('_', '')));
-      if (i.status !== 'cancelado') {
+      if (i.status !== 'cancelado' && i.email) {
         var reenviar = h('button', { type: 'button', class: 'ac-btn ac-btn--mini ac-btn--contorno' }, 'Reenviar confirmação');
         reenviar.addEventListener('click', function () { reenviarEmails({ ids: [i.id] }, reenviar); });
         email.appendChild(reenviar);
@@ -242,7 +243,7 @@
       corpo.appendChild(h('tr', { class: i.status === 'cancelado' ? 'in-linha--cancelada' : null },
         celula('Pessoa', pessoa),
         celula('Situação', situacao),
-        celula('Acompanhante', i.acompanhante ? h('div', { class: 'in-pessoa' }, h('span', null, i.acompanhante_nome), h('span', { class: 'ac-meta' }, telefone(i.acompanhante_whatsapp))) : h('span', { class: 'ac-meta' }, 'Não')),
+        celula('Acompanhante', i.acompanhante ? h('div', { class: 'in-pessoa' }, h('span', null, i.acompanhante_nome), h('span', { class: 'ac-meta' }, (i.acompanhante_whatsapp ? telefone(i.acompanhante_whatsapp) : ''))) : h('span', { class: 'ac-meta' }, 'Não')),
         celula('Fralda (titular)', h('span', { class: 'in-fralda' }, i.doacao_tamanho || '—')),
         celula('Fralda (acompanhante)', h('span', { class: 'in-fralda' }, i.acompanhante ? (i.acompanhante_doacao_tamanho || '—') : '—')),
         celula('Envios', String(i.envios)),
@@ -387,9 +388,9 @@
     $('#fi-id').value = i.id;
     $('#fi-nome').value = i.nome;
     $('#fi-whatsapp').value = telefone(i.whatsapp);
-    $('#fi-email').value = i.email;
-    $('#fi-empresa').value = i.empresa;
-    $('#fi-cargo').value = i.cargo;
+    $('#fi-email').value = i.email || '';
+    $('#fi-empresa').value = i.empresa || '';
+    $('#fi-cargo').value = i.cargo || '';
     $('#fi-convidado').value = i.convidado_por || '';
     $('#fi-perfil').value = i.perfil_ia || '';
     $('#fi-participou').value = (i.participou || []).join(', ');
@@ -416,9 +417,9 @@
     return {
       nome: $('#fi-nome').value.trim().replace(/\s+/g, ' '),
       whatsapp: digitos($('#fi-whatsapp').value),
-      email: $('#fi-email').value.trim().toLowerCase(),
-      empresa: $('#fi-empresa').value.trim(),
-      cargo: $('#fi-cargo').value.trim(),
+      email: $('#fi-email').value.trim().toLowerCase() || null,
+      empresa: $('#fi-empresa').value.trim() || null,
+      cargo: $('#fi-cargo').value.trim() || null,
       convidado_por: $('#fi-convidado').value.trim() || null,
       perfil_ia: $('#fi-perfil').value || null,
       participou: participou,
@@ -450,8 +451,17 @@
     var marcar = function (campo, msg) { AC.erroCampo($('#' + campo), msg); if (msg) erros++; };
     marcar('fi-nome', d.nome.length >= 3 ? '' : 'Escreva o nome (3 letras ou mais).');
     marcar('fi-whatsapp', /^[1-9][1-9]\d{8,9}$/.test(d.whatsapp) ? '' : 'WhatsApp com DDD, só números.');
-    marcar('fi-email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email) ? '' : 'Escreva um e-mail válido.');
-    if (d.acompanhante && (!d.acompanhante_nome || !d.acompanhante_whatsapp)) {
+    // Festa (0016): e-mail, empresa, cargo e WhatsApp do acompanhante são opcionais.
+    marcar('fi-email', (ehFesta() && !d.email) || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email || '') ? '' : 'Escreva um e-mail válido.');
+    if (!ehFesta() && (!d.empresa || !d.cargo)) {
+      AC.mensagem($('#fi-msg'), 'Preencha a empresa e o cargo.', 'erro');
+      return;
+    }
+    if (ehFesta() && d.acompanhante && !d.acompanhante_nome) {
+      AC.mensagem($('#fi-msg'), 'Preencha o nome do acompanhante (ou desmarque "Leva acompanhante").', 'erro');
+      return;
+    }
+    if (!ehFesta() && d.acompanhante && (!d.acompanhante_nome || !d.acompanhante_whatsapp)) {
       AC.mensagem($('#fi-msg'), 'Preencha o nome e o WhatsApp do acompanhante (ou desmarque "Leva acompanhante").', 'erro');
       return;
     }

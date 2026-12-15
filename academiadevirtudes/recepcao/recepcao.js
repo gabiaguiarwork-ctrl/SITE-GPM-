@@ -28,6 +28,7 @@
   /* ---------- Estado ---------- */
   var pessoas = [];      // como vêm do servidor
   var filtro = 'todos';
+  var festa = false;     // evento do tipo "festa" (0016): sem fralda
   var ocupados = {};     // id|campo → true enquanto salva
 
   /* ---------- Servidor ---------- */
@@ -49,7 +50,7 @@
       if (!falso) falso = dadosTeste();
       return new Promise(function (ok) {
         setTimeout(function () {
-          if (corpo.acao === 'listar') return ok({ ok: true, evento: { titulo: 'Encontro 3 · Potencial Artificial', data_inicio: '2026-12-11T12:00:00Z', local: 'Centro Empresarial Office Tower', doacao_marca: 'Pampers ou Huggies' },
+          if (corpo.acao === 'listar') return ok({ ok: true, evento: { titulo: 'Encontro 3 · Potencial Artificial', data_inicio: '2026-12-11T12:00:00Z', local: 'Centro Empresarial Office Tower', doacao_marca: 'Pampers ou Huggies', tipo: /[?&]festa\b/.test(location.search) ? 'festa' : 'encontro' },
                                                    pessoas: JSON.parse(JSON.stringify(falso)) });
           var p = falso.filter(function (x) { return x.id === corpo.id; })[0];
           p[corpo.campo] = corpo.marcar ? (p[corpo.campo] || new Date().toISOString()) : null;
@@ -142,14 +143,14 @@
       if (p.whatsapp_final) detalhes.push('WhatsApp final ' + p.whatsapp_final);
       if (p.convidado_por) detalhes.push('Convite de ' + p.convidado_por);
     }
-    detalhes.push(tam ? 'Fralda ' + tam : 'Sem tamanho de fralda');
+    if (!festa) detalhes.push(tam ? 'Fralda ' + tam : 'Sem tamanho de fralda');
     var chegou = !!p[pre + 'checkin_em'];
     return el('div', { class: 'rc-pessoa' + (acomp ? ' rc-pessoa--acomp' : '') + (chegou ? ' rc-pessoa--chegou' : '') }, [
       el('div', { class: 'rc-pessoa__info' }, [
         el(acomp ? 'p' : 'h2', { class: 'rc-nome' }, [nome].concat(acomp ? [] : selos(p))),
         el('p', { class: 'rc-detalhe' }, [detalhes.join(' · ')])
       ]),
-      el('div', { class: 'rc-pessoa__acoes' }, [botao(p, pre + 'checkin_em', nome), botao(p, pre + 'fralda_entregue_em', nome, tam)])
+      el('div', { class: 'rc-pessoa__acoes' }, festa ? [botao(p, pre + 'checkin_em', nome)] : [botao(p, pre + 'checkin_em', nome), botao(p, pre + 'fralda_entregue_em', nome, tam)])
     ]);
   }
   function passaFiltro(p) {
@@ -226,9 +227,14 @@
       $('#atualizar').disabled = false;
       if (r && r.ok) {
         var e = r.evento || {};
+        festa = e.tipo === 'festa';
+        $('#n-fraldas').parentNode.hidden = festa;
+        $('.rc-filtro[data-filtro="fralda"]').hidden = festa;
+        if (festa && filtro === 'fralda') filtro = 'todos';
+        $('#ev-olho').textContent = festa ? 'Check-in · Grupo GPM' : 'Check-in · Academia de Virtudes';
         $('#ev-titulo').textContent = e.titulo || 'Encontro';
         $('#ev-data').textContent = [e.data_inicio ? dataLonga(e.data_inicio) : '', e.local || ''].filter(Boolean).join(' · ');
-        document.title = 'Check-in · ' + (e.titulo || 'Academia de Virtudes');
+        document.title = 'Check-in · ' + (e.titulo || (festa ? 'Grupo GPM' : 'Academia de Virtudes'));
         pessoas = (r.pessoas || []).slice().sort(function (a, b) { return semAcento(a.nome).localeCompare(semAcento(b.nome)); });
         if ($('#tela-lista').hidden) tela('lista');
         redesenhar();

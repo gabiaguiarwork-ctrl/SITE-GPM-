@@ -5,7 +5,8 @@
   Festa: segunda-feira, 21/12/2026, 12h · Casa 387 · Rua Professor Júlio Lohman, 387, Joá, Rio de Janeiro (RJ).
   Confirmação até quinta-feira, 17/12/2026, 23h59 (horário de Brasília). Depois disso o formulário fecha sozinho.
   Quem confirma "sim" pode informar um acompanhante (campo único). Dúvidas: botão do WhatsApp da organização.
-  Destino: Formspree xaeeyrdb (formulário que não era mais usado no site). Assunto "Confraternização GPM · SIM (+1)/NÃO · Nome".
+  Destino: portal (Edge Function "confraternizacao" → evento "confraternizacao-2026", migration 0016), com CAPTCHA Turnstile.
+  Plano B, se o portal falhar: Formspree xaeeyrdb. Assunto "Confraternização GPM · SIM (+1)/NÃO · Nome".
   No aparelho fica guardada só a resposta (sim/não), nunca nome ou telefone.
   ?teste  → simula o envio (nada vai para o Formspree) · ?zerar → apaga a resposta guardada neste aparelho.
 -->
@@ -124,6 +125,8 @@
   .escolha input:checked + span{border-color:var(--azul);background:linear-gradient(180deg,#0F2F72,#0A2458);color:#fff;box-shadow:0 10px 24px -14px rgba(13,42,102,.9)}
   .escolha input:checked + span small{color:#C9D8F5}
   .escolha input:focus-visible + span{outline:3px solid var(--ouro-2);outline-offset:3px}
+  .captcha{display:flex;justify-content:center}
+  .captcha:not(:empty){margin:4px 0 12px}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   .enviar{width:100%;min-height:58px;margin-top:6px;border:0;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,#1C4FA8,#0D2A66);color:#fff;font:600 16px/1 var(--sans);letter-spacing:.04em;box-shadow:0 14px 30px -16px rgba(13,42,102,.9);transition:filter .2s}
   .enviar:hover{filter:brightness(1.08)}
@@ -254,6 +257,7 @@
             </div>
           </fieldset>
           <input class="hp" type="text" name="_gotcha" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="captcha" id="captcha"></div>
           <button class="enviar" type="submit" id="enviar">Enviar minha resposta</button>
           <p class="falha" id="falha" role="alert" hidden>Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a gente pelo WhatsApp.</p>
           <p class="privacidade">Os nomes e o WhatsApp são usados só para a lista da festa.</p>
@@ -303,7 +307,9 @@
 (function(){
   "use strict";
   /* ============================ CONFIGURAÇÃO ============================ */
-  var FORM = "https://formspree.io/f/xaeeyrdb";
+  var PORTAL = "https://qfghgtrvwklzlsuawndm.supabase.co/functions/v1/confraternizacao"; // destino principal
+  var FORM = "https://formspree.io/f/xaeeyrdb";                // plano B
+  var TURNSTILE_CHAVE = "0x4AAAAAAF7uZlVNU6NHdDHd";            // chave pública do CAPTCHA
   var ZAP = "5521966474253";                                  // WhatsApp da organização
   var PRAZO = new Date("2026-12-17T23:59:59-03:00");          // fim das confirmações (Brasília)
   var FESTA = new Date("2026-12-21T12:00:00-03:00");          // início da festa
@@ -430,20 +436,89 @@
   function ler(){ try { return JSON.parse(localStorage.getItem(CHAVE) || "null"); } catch(e){ return null; } }
   function gravar(v){ try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch(e){} }
 
-  function mostrarFeito(r, focar, acomp){
+  function mostrarFeito(r, focar, acomp, espera){
     $("#bloco-form").hidden = true; $("#bloco-encerrado").hidden = true; $("#bloco-feito").hidden = false;
-    var sim = r === "sim";
+    var sim = r === "sim" && !espera;
     $("#feito-titulo").textContent = "";
-    $("#feito-titulo").appendChild(document.createTextNode(sim ? "Presença " : "Resposta "));
-    var em = document.createElement("em"); em.textContent = sim ? "confirmada!" : "recebida";
+    $("#feito-titulo").appendChild(document.createTextNode(sim ? "Presença " : espera ? "Você está na " : "Resposta "));
+    var em = document.createElement("em"); em.textContent = sim ? "confirmada!" : espera ? "lista de espera" : "recebida";
     $("#feito-titulo").appendChild(em);
     $("#feito-texto").textContent = sim
       ? "Que alegria! Nos vemos no dia 21 de dezembro, ao meio-dia, na Casa 387, no Joá." + (acomp ? " " + acomp + " já está na lista com você." : "")
+      : espera
+      ? "Os lugares da festa foram todos preenchidos, mas guardamos o seu nome. Se abrir um lugar, avisamos você pelo WhatsApp."
       : "Obrigado por avisar. Vamos sentir sua falta! Se os planos mudarem até quinta-feira, é só responder de novo.";
     $("#agenda").hidden = !sim;
     $("#mudar").hidden = new Date() > PRAZO;
     if (focar) $("#bloco-feito").focus();
   }
+
+  /* ---------- CAPTCHA (Turnstile) e envio: portal primeiro, Formspree como plano B ---------- */
+  var captcha = { pronto:null, id:undefined };
+  function carregarCaptcha(){
+    if (TESTE) return Promise.resolve();
+    if (!captcha.pronto) {
+      captcha.pronto = new Promise(function(ok, nok){
+        var sc = document.createElement("script");
+        sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        sc.async = true; sc.onload = ok; sc.onerror = nok;
+        document.head.appendChild(sc);
+      });
+      captcha.pronto.catch(function(){ captcha.pronto = null; });
+    }
+    return captcha.pronto;
+  }
+  function prepararCaptcha(){
+    if (TESTE) return;
+    carregarCaptcha().then(function(){
+      if (captcha.id === undefined && window.turnstile) {
+        captcha.id = window.turnstile.render("#captcha", { sitekey:TURNSTILE_CHAVE, action:"confraternizacao", language:"pt-br", appearance:"interaction-only", theme:"light" });
+      }
+    }).catch(function(){});
+  }
+  function tokenCaptcha(limiteMs){
+    return new Promise(function(ok){
+      var inicio = Date.now();
+      (function esperar(){
+        var v = "";
+        try { v = captcha.id !== undefined && window.turnstile ? window.turnstile.getResponse(captcha.id) || "" : ""; } catch(e){}
+        if (v || Date.now() - inicio > limiteMs) return ok(v);
+        setTimeout(esperar, 250);
+      })();
+    });
+  }
+  function reiniciarCaptcha(){ if (captcha.id !== undefined && window.turnstile) { try { window.turnstile.reset(captcha.id); } catch(e){} } }
+  function erroDefinitivo(erro){ var e = new Error(erro); e.erro = erro; e.definitivo = true; return e; }
+  function enviarPortal(corpo){
+    return tokenCaptcha(10000).then(function(tk){
+      if (!tk) throw new Error("sem captcha");
+      corpo.captchaToken = tk;
+      return fetch(PORTAL, { method:"POST", headers:{ "Content-Type":"application/json", "Accept":"application/json" }, body: JSON.stringify(corpo) })
+        .then(function(res){ return res.json().catch(function(){ return {}; }).then(function(j){
+          if (res.ok && j.ok) return j.situacao || "inscrito";
+          // Respostas do portal que o plano B não resolve: prazo, lotação, dados.
+          if (j.erro === "encerradas" || j.erro === "lotado" || j.erro === "dados") throw erroDefinitivo(j.erro);
+          throw new Error("portal " + res.status);
+        }); });
+    });
+  }
+  function enviarFormspree(dados){
+    return fetch(FORM, { method:"POST", headers:{ "Accept":"application/json", "Content-Type":"application/json" }, body: JSON.stringify(dados) })
+      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); return "inscrito"; });
+  }
+  function salvar(portal, reserva){
+    if (TESTE) {
+      console.info("[teste] envio simulado", { portal: portal, reserva: reserva });
+      var sim = /[?&]espera\b/.test(location.search) ? "lista_espera" : (portal.resposta === "sim" ? "inscrito" : "nao_vai");
+      return new Promise(function(ok){ setTimeout(function(){ ok(sim); }, 500); });
+    }
+    return enviarPortal(portal).then(function(sit){ reiniciarCaptcha(); return sit; }, function(e){
+      reiniciarCaptcha();
+      if (e && e.definitivo) throw e;
+      return enviarFormspree(reserva);
+    });
+  }
+  prepararCaptcha();
 
   $("#form").addEventListener("submit", function(ev){
     ev.preventDefault();
@@ -470,16 +545,22 @@
     };
     if ($("#hp").value) dados._gotcha = $("#hp").value;
 
+    var portal = { nome: nome, whatsapp: tel, resposta: r, acompanhante_nome: acomp };
+    if ($("#hp").value) portal._gotcha = $("#hp").value;
+
     botao.disabled = true; botao.textContent = "Enviando…";
-    var envio = TESTE
-      ? new Promise(function(ok){ console.info("[teste] envio simulado", dados); setTimeout(ok, 500); })
-      : fetch(FORM, { method:"POST", headers:{ "Accept":"application/json", "Content-Type":"application/json" }, body: JSON.stringify(dados) })
-          .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); });
-    envio.then(function(){
-      gravar({ resposta: r });
+    salvar(portal, dados).then(function(sit){
+      var espera = sit === "lista_espera";
+      gravar({ resposta: r, espera: espera });
       $("#form").reset(); ajustarAcomp();
-      mostrarFeito(r, true, acomp);
-    }).catch(function(){
+      mostrarFeito(r, true, espera ? "" : acomp, espera);
+    }).catch(function(e){
+      if (e && e.erro === "encerradas") { abrirEncerrado(); return; }
+      falha.textContent = e && e.erro === "lotado"
+        ? "Os lugares da festa se esgotaram. Fale com a gente pelo WhatsApp."
+        : e && e.erro === "dados"
+        ? "Confira o nome e o WhatsApp e envie de novo."
+        : "Não conseguimos enviar agora. Verifique a internet e tente de novo. Se continuar, fale com a gente pelo WhatsApp.";
       falha.hidden = false;
     }).then(function(){
       botao.disabled = false; botao.textContent = "Enviar minha resposta";
@@ -494,7 +575,7 @@
 
   /* ---------- Estado inicial ---------- */
   var salvo = ler();
-  if (salvo && (salvo.resposta === "sim" || salvo.resposta === "nao")) mostrarFeito(salvo.resposta, false);
+  if (salvo && (salvo.resposta === "sim" || salvo.resposta === "nao")) mostrarFeito(salvo.resposta, false, "", !!salvo.espera);
   else if (new Date() > PRAZO && !TESTE) abrirEncerrado();
 })();
 </script>
