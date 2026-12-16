@@ -227,7 +227,7 @@
   function mostrarTipo() {
     var t = tipoAtual();
     AC.$$('#form-aula [data-so-tipo]').forEach(function (el) { el.hidden = el.getAttribute('data-so-tipo') !== t; });
-    $('#ajuda-au-capa').textContent = t === 'video' ? 'Videoaula sem capa usa a imagem do YouTube.' : 'Sem capa, o card mostra o símbolo da Academia (ou a capa da trilha).';
+    $('#ajuda-au-capa').textContent = t === 'video' ? 'Videoaula sem capa usa a imagem do YouTube. O limite de 2 MB é só da imagem; os PDFs podem ter até 20 MB.' : 'Sem capa, o card mostra o símbolo da Academia (ou a capa da trilha). O limite de 2 MB é só da imagem; o PDF pode ter até 20 MB.';
   }
   function mostrarPub() {
     var p = pubAtual();
@@ -814,6 +814,7 @@
       });
       ligarSoltar($('#au-soltar-pdf'), $('#au-pdf'), escolherPdf);
       ligarSoltar($('#au-soltar-anexos'), $('#au-anexos'), escolherAnexos);
+      ADM.ligarCapa($('#au-capa'), IMAGENS, MAX_CAPA);
       preencherTrilhas();
     },
     mostrar: function () { listarAulas(); mostrarArmazenamento(); },
@@ -824,6 +825,8 @@
       $('#nova-trilha').addEventListener('click', novaTrilha);
       $('#form-trilha').addEventListener('submit', salvarTrilha);
       ligarSoltar($('#tr-soltar-docs'), $('#tr-docs'), escolherDocs);
+      ADM.ligarCapa($('#tr-capa'), IMAGENS, MAX_CAPA);
+      ADM.ligarCapa($('#tr-capa-vertical'), IMAGENS, MAX_CAPA);
     },
     mostrar: listarTrilhas,
     recarregar: recarregar

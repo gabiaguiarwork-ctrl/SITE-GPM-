@@ -17,12 +17,12 @@
 <script src="/academiadevirtudes/_app/layout.js?v=2" defer></script>
 <script src="/academiadevirtudes/_app/conteudo.js?v=14" defer></script>
 <script src="/academiadevirtudes/_app/campos.js?v=1" defer></script>
-<script src="/academiadevirtudes/admin/admin.js?v=6" defer></script>
+<script src="/academiadevirtudes/admin/admin.js?v=7" defer></script>
 <script src="/academiadevirtudes/admin/alunos.js?v=2" defer></script>
-<script src="/academiadevirtudes/admin/aulas.js?v=4" defer></script>
+<script src="/academiadevirtudes/admin/aulas.js?v=5" defer></script>
 <script src="/academiadevirtudes/admin/avisos.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
-<script src="/academiadevirtudes/admin/biblioteca.js?v=4" defer></script>
+<script src="/academiadevirtudes/admin/biblioteca.js?v=5" defer></script>
 <script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
 <script src="/academiadevirtudes/admin/inscricoes.js?v=4" defer></script>
 <script src="/academiadevirtudes/admin/avaliacoes.js?v=1" defer></script>
@@ -216,8 +216,8 @@
 
       <div class="ac-campo">
         <label for="au-capa">6. Capa (opcional; JPG, PNG ou WebP até 2 MB, deitada, 16:9, por exemplo 1280 × 720 px)</label>
-        <input class="ac-input" id="au-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-au-capa">
-        <p class="ac-ajuda" id="ajuda-au-capa">Videoaula sem capa usa a imagem do YouTube.</p>
+        <input class="ac-input" id="au-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-au-capa erro-au-capa"><p class="ac-erro-campo" id="erro-au-capa" hidden></p>
+        <p class="ac-ajuda" id="ajuda-au-capa">Videoaula sem capa usa a imagem do YouTube. O limite de 2 MB é só da imagem; os PDFs podem ter até 20 MB.</p>
         <div class="ac-capa-previa" id="au-capa-previa"></div>
         <label class="ac-check" for="au-capa-remover" id="campo-capa-remover" hidden><input type="checkbox" id="au-capa-remover"><span>Remover a capa própria (volta a usar a do YouTube)</span></label>
       </div>
@@ -281,8 +281,8 @@
         <label class="ac-check" for="tr-video-remover" id="campo-tr-video-remover" hidden><input type="checkbox" id="tr-video-remover"><span>Remover o vídeo de introdução</span></label>
       </div>
       <div class="ac-grade-2">
-        <div class="ac-campo"><label for="tr-capa">Capa deitada (16:9, ex. 1280 × 720 px; JPG, PNG ou WebP até 2 MB)</label><input class="ac-input" id="tr-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa"><p class="ac-ajuda" id="ajuda-tr-capa">Usada na página da trilha e nas aulas sem capa própria. Em branco, mantém a atual.</p></div>
-        <div class="ac-campo"><label for="tr-capa-vertical">Capa em pé (2:3, ex. 800 × 1200 px; até 2 MB)</label><input class="ac-input" id="tr-capa-vertical" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa-vertical"><p class="ac-ajuda" id="ajuda-tr-capa-vertical">Usada na fileira de trilhas do celular. Sem ela, a capa deitada é recortada.</p>
+        <div class="ac-campo"><label for="tr-capa">Capa deitada (16:9, ex. 1280 × 720 px; JPG, PNG ou WebP até 2 MB)</label><input class="ac-input" id="tr-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa erro-tr-capa"><p class="ac-erro-campo" id="erro-tr-capa" hidden></p><p class="ac-ajuda" id="ajuda-tr-capa">Usada na página da trilha e nas aulas sem capa própria. Em branco, mantém a atual.</p></div>
+        <div class="ac-campo"><label for="tr-capa-vertical">Capa em pé (2:3, ex. 800 × 1200 px; até 2 MB)</label><input class="ac-input" id="tr-capa-vertical" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-tr-capa-vertical erro-tr-capa-vertical"><p class="ac-erro-campo" id="erro-tr-capa-vertical" hidden></p><p class="ac-ajuda" id="ajuda-tr-capa-vertical">Usada na fileira de trilhas do celular. Sem ela, a capa deitada é recortada.</p>
           <label class="ac-check" for="tr-capa-vertical-remover" id="campo-tr-capa-vertical-remover" hidden><input type="checkbox" id="tr-capa-vertical-remover"><span>Remover a capa em pé</span></label></div>
       </div>
       <fieldset class="ac-tr-docs">
@@ -360,7 +360,7 @@
       </div>
       <div class="ac-campo">
         <label for="bi-capa">Capa (JPG, PNG ou WebP até 2 MB; em pé, 2:3, por exemplo 800 × 1200 px)</label>
-        <input class="ac-input" id="bi-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-bi-capa">
+        <input class="ac-input" id="bi-capa" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="ajuda-bi-capa erro-bi-capa"><p class="ac-erro-campo" id="erro-bi-capa" hidden></p>
         <p class="ac-ajuda" id="ajuda-bi-capa">Sem capa, aparece uma capa tipográfica com o título e o autor. Em branco, mantém a atual.</p>
         <label class="ac-check" for="bi-capa-remover" id="campo-bi-capa-remover" hidden><input type="checkbox" id="bi-capa-remover"><span>Remover a capa enviada</span></label>
       </div>

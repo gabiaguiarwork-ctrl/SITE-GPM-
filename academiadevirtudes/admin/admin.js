@@ -57,11 +57,33 @@
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'arquivo';
     },
 
+    // Diz qual arquivo passou do limite: PDF e capa têm limites diferentes.
+    textoGrande: function (tipo, arquivo, maxBytes) {
+      return (tipo === 'application/pdf' ? 'PDF' : 'Imagem da capa') + ' grande demais: tem ' +
+        (arquivo.size / 1048576).toFixed(1).replace('.', ',') + ' MB e o máximo é ' + Math.round(maxBytes / 1048576) + ' MB.';
+    },
+
+    // Campo de capa: confere assim que a imagem é escolhida e avisa no próprio campo,
+    // em vez de só falhar ao salvar (depois de o PDF já ter sido enviado).
+    ligarCapa: function (input, tipos, maxBytes) {
+      input.addEventListener('change', function () {
+        var f = input.files[0];
+        AC.erroCampo(input, '');
+        if (!f) return;
+        ADM.conferirArquivo(f, tipos, maxBytes).catch(function (err) {
+          if (input.files[0] !== f) return;
+          input.value = '';
+          AC.erroCampo(input, f.name + ': ' + (err.mensagemPainel || 'imagem não aceita.') + ' Escolha outra imagem.');
+        });
+      });
+      if (input.form) input.form.addEventListener('reset', function () { AC.erroCampo(input, ''); });
+    },
+
     // Confere tipo, tamanho e a assinatura do arquivo (os primeiros bytes), sem enviar nada.
     conferirArquivo: function (arquivo, tipos, maxBytes) {
       var tipo = arquivo.type || (/\.pdf$/i.test(arquivo.name || '') ? 'application/pdf' : '');
       if (tipos.indexOf(tipo) < 0) return Promise.reject({ mensagemPainel: tipos.length === 1 ? 'Só arquivos PDF.' : 'Tipo de arquivo não aceito.' });
-      if (arquivo.size > maxBytes) return Promise.reject({ mensagemPainel: 'Arquivo grande demais (máximo ' + Math.round(maxBytes / 1048576) + ' MB).' });
+      if (arquivo.size > maxBytes) return Promise.reject({ mensagemPainel: ADM.textoGrande(tipo, arquivo, maxBytes) });
       if (!arquivo.size) return Promise.reject({ mensagemPainel: 'O arquivo está vazio.' });
       return arquivo.slice(0, 12).arrayBuffer().then(function (buf) {
         var b = new Uint8Array(buf);
@@ -95,7 +117,11 @@
             }
             xhr.addEventListener('load', function () {
               if (xhr.status >= 200 && xhr.status < 300) { if (aoProgresso) aoProgresso(1); resolve(caminho); return; }
-              reject({ mensagemPainel: xhr.status === 413 ? 'Arquivo grande demais para o Storage.' : xhr.status === 403 ? 'Sem permissão para enviar arquivos. Confirme a verificação em duas etapas.' : 'O envio do arquivo falhou. Tente de novo.' });
+              // O Storage pode responder 400 com statusCode "413" no corpo.
+              var corpo = {};
+              try { corpo = JSON.parse(xhr.responseText) || {}; } catch (e) {}
+              var grande = xhr.status === 413 || String(corpo.statusCode) === '413';
+              reject({ mensagemPainel: grande ? 'O Supabase recusou o PDF "' + arquivo.name + '" pelo tamanho. Confira o limite do bucket "' + bucket + '" (20 MB) no Storage.' : xhr.status === 403 ? 'Sem permissão para enviar arquivos. Confirme a verificação em duas etapas.' : 'O envio do arquivo falhou. Tente de novo.' });
             });
             xhr.addEventListener('error', function () { reject({ mensagemPainel: 'Não foi possível enviar o arquivo. Verifique a conexão.' }); });
             xhr.send(arquivo);
@@ -110,7 +136,7 @@
     // Upload simples (capas): mesma conferência, pelo supabase-js.
     enviarArquivo: function (bucket, caminho, arquivo, tipos, maxBytes) {
       if (tipos.indexOf(arquivo.type) < 0) return Promise.reject({ mensagemPainel: 'Tipo de arquivo não aceito.' });
-      if (arquivo.size > maxBytes) return Promise.reject({ mensagemPainel: 'Arquivo grande demais (máximo ' + Math.round(maxBytes / 1048576) + ' MB).' });
+      if (arquivo.size > maxBytes) return Promise.reject({ mensagemPainel: ADM.textoGrande(arquivo.type, arquivo, maxBytes) });
       return arquivo.slice(0, 12).arrayBuffer().then(function (buf) {
         var b = new Uint8Array(buf);
         var ok = arquivo.type === 'application/pdf' ? (b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46)

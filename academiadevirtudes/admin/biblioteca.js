@@ -186,6 +186,7 @@
     iniciar: function () {
       $('#novo-livro').addEventListener('click', novo);
       $('#form-livro').addEventListener('submit', salvar);
+      ADM.ligarCapa($('#bi-capa'), IMAGENS, MAX_CAPA);
       $('#bi-descricao').addEventListener('input', contar);
       $('#bi-categoria').addEventListener('change', function () {
         var nova = this.value === NOVA;
