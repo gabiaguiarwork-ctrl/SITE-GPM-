@@ -143,6 +143,7 @@ section[id] { scroll-margin-top: 90px; }
 .av-hero h1 { font-size: clamp(40px, 6vw, 76px); line-height: 1.02; }
 .av-hero p { margin-top: 18px; font-size: 16.5px; line-height: 1.65; color: rgba(244, 238, 226, .86); }
 .av-hero strong { color: var(--av-ivory); font-weight: 600; }
+.av-hero__aviso { margin-top: 18px; font: 600 12.5px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--av-gold-light); }
 .av-hero__acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 @media (max-width: 560px) { .av-hero__acoes .av-btn { width: 100%; } }
 .av-destaques { list-style: none; margin: 40px 0 0; padding: 0; display: grid; border: 1px solid var(--av-line-dark); border-radius: 6px; background: rgba(8, 20, 46, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }

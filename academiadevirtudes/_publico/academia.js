@@ -140,6 +140,9 @@
   }
 
   /* ================= Formulário em etapas ================= */
+  // Inscrições encerradas até 2027: o formulário saiu da página. Sem ele, nada abaixo roda
+  // (nem a consulta ao evento nem o CAPTCHA). Para reabrir, volte o bloco "inscricao" do index.html.
+  if (!document.getElementById('inscricao')) return;
   // Envio: FORM_BACKEND = "supabase" (padrão: Edge Function "inscricao") ou "formspree" (plano B).
   // ?teste simula tudo sem enviar. Situações simuladas: ?teste=espera | encerradas | esgotado | umlugar
   var APP = window.ACADEMIA_CONFIG || {};
