@@ -94,6 +94,7 @@ Não usados mais no site: `mnppzldd` (primeiro formulário do Encontro 2). O `xa
 - Cabeçalhos de segurança (CSP, noindex, no-store, no-referrer, COOP) ficam no `.htaccess` de cada pasta: `entrar/`, `cadastro/`, `confirmar/`, `redefinir-senha/`, `aluno/`, `admin/`. Não em `academiadevirtudes/`, para não afetar a página pública. Pasta nova da Área do Aluno precisa estar dentro de uma delas ou ter o próprio `.htaccess`.
 - Para testar a CSP no computador: `node _notas/ferramentas/servidor-teste.cjs . 8080` na raiz do repositório e abrir `http://localhost:8080/academiadevirtudes/entrar/` (o Live Server da porta 5500 não lê `.htaccess`).
 - Configuração do painel, modelos de e-mail e primeiro admin: `supabase/PAINEL.md`.
+- **Exportar alunos (CSV)** (17/12/2026, aba Alunos, migration 0019): planilha com nome completo, e-mail, CPF e data de cadastro de todos os alunos (admins ficam fora), em ordem alfabética. O arquivo só é entregue depois de `admin_registrar_exportacao_alunos(linhas)` gravar na auditoria quem exportou e quantas linhas (`exportar_alunos`, sem dado pessoal). Sem a 0019 aplicada, o painel avisa e não baixa nada.
 
 ### Aulas e trilhas (decisão da GPM, 11/2026)
 

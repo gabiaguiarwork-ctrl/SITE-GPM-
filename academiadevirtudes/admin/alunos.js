@@ -160,6 +160,31 @@
     }).catch(ADM.falha).then(function () { AC.ocupado(btn, false); });
   }
 
+  /* ---------- Exportar a lista de alunos (CSV) ---------- */
+  // Todos os alunos (admins ficam fora), com nome completo, e-mail, CPF e data de cadastro.
+  // O arquivo só é entregue depois que a exportação fica registrada na auditoria (migration 0019).
+  function exportarLista() {
+    var b = $('#exportar-alunos');
+    var alunos = ADM.estado.alunos.filter(function (a) { return a.role !== 'admin'; })
+      .sort(function (x, y) { return ADM.nomeCompleto(x).localeCompare(ADM.nomeCompleto(y), 'pt-BR'); });
+    if (!alunos.length) { ADM.msg('Nenhum aluno para exportar.', 'erro'); return; }
+    var linhas = [['Nome completo', 'E-mail', 'CPF', 'Data de cadastro']];
+    alunos.forEach(function (a) {
+      linhas.push([ADM.nomeCompleto(a), a.email || '', a.cpf ? CP.formatarCpf(a.cpf) : '', a.criado_em ? C.data(a.criado_em) : '']);
+    });
+    AC.ocupado(b, true, 'Exportando…');
+    ADM.sb().rpc('admin_registrar_exportacao_alunos', { linhas: alunos.length }).then(function (r) {
+      if (r.error) {
+        if (r.error.code === 'PGRST202' || /admin_registrar_exportacao_alunos/.test(r.error.message || '')) {
+          throw { mensagemPainel: 'Falta aplicar a atualização 0019 no Supabase para liberar a exportação.' };
+        }
+        throw r.error;
+      }
+      ADM.csv('alunos-academia-' + new Date().toISOString().slice(0, 10) + '.csv', linhas);
+      ADM.msg('Planilha exportada com ' + alunos.length + ' aluno' + (alunos.length === 1 ? '' : 's') + '. A exportação ficou registrada na auditoria.', 'ok');
+    }).catch(ADM.falha).then(function () { AC.ocupado(b, false); });
+  }
+
   /* ---------- Importar CSV ---------- */
   function abrirImportar() {
     $('#form-convite').hidden = true;
@@ -222,6 +247,7 @@
       $('#filtro-comunicacoes').addEventListener('change', listar);
       $('#abrir-convite').addEventListener('click', abrirConvite);
       $('#abrir-importar').addEventListener('click', abrirImportar);
+      $('#exportar-alunos').addEventListener('click', exportarLista);
       $('#form-convite').addEventListener('submit', enviarConvite);
       $('#form-importar').addEventListener('submit', enviarImportacao);
       $('#im-arquivo').addEventListener('change', lerArquivo);
