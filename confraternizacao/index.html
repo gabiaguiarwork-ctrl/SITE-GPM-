@@ -3,7 +3,7 @@
   GRUPO GPM · CONFRATERNIZAÇÃO DE FIM DE ANO 2026 · CONFIRMAÇÃO DE PRESENÇA
   Endereço: gpmintegracao.com.br/confraternizacao/  (link enviado aos convidados; fora do menu, noindex)
   Festa: segunda-feira, 21/12/2026, 12h · Casa 387 · Rua Professor Júlio Lohman, 387, Joá, Rio de Janeiro (RJ).
-  Confirmação até quinta-feira, 17/12/2026, 23h59 (horário de Brasília). Depois disso o formulário fecha sozinho.
+  Confirmação até segunda-feira, 21/12/2026, 10h (reaberta em 20/12; antes ia até 17/12, 23h59) (horário de Brasília). Depois disso o formulário fecha sozinho.
   Quem confirma "sim" pode informar um acompanhante (campo único). Uma resposta por WhatsApp (o portal recusa a segunda)
   e e-mail obrigatório: o portal manda a confirmação por e-mail (Resend). Dúvidas: botão do WhatsApp da organização.
   Destino: portal (Edge Function "confraternizacao" → evento "confraternizacao-2026", migration 0016), com CAPTCHA Turnstile.
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#071636">
 <title>Happy New Year · Confraternização Grupo GPM</title>
 <meta property="og:title" content="Happy New Year · Confraternização Grupo GPM">
-<meta property="og:description" content="21 de dezembro, ao meio-dia, no Joá. Confirme sua presença até quinta-feira, 17/12.">
+<meta property="og:description" content="21 de dezembro, ao meio-dia, no Joá. Confirme sua presença até segunda-feira, 21/12, às 10h.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grupo GPM">
 <meta property="og:locale" content="pt_BR">
@@ -247,8 +247,8 @@
     <article class="cartao prazo">
       <div class="icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
       <p class="rot">Confirme até</p>
-      <p class="grande">Quinta, 17/12</p>
-      <p class="meio">Até as 23h59. Sua resposta nos ajuda a preparar tudo com carinho.</p>
+      <p class="grande">Segunda, 21/12</p>
+      <p class="meio">Até as 10h. Sua resposta nos ajuda a preparar tudo com carinho.</p>
     </article>
   </section>
 
@@ -258,7 +258,7 @@
       <!-- Formulário -->
       <div id="bloco-form">
         <h2>Vem <em>celebrar</em> com a gente?</h2>
-        <p class="sub">Leva menos de um minuto. Confirme até quinta-feira, 17/12, às 23h59.</p>
+        <p class="sub">Leva menos de um minuto. Confirme até segunda-feira, 21/12, às 10h.</p>
         <form id="form" novalidate>
           <div class="campo">
             <label for="nome">Nome completo</label>
@@ -306,7 +306,7 @@
       <!-- Prazo encerrado -->
       <div class="feito" id="bloco-encerrado" hidden>
         <h2>Confirmações <em>encerradas</em></h2>
-        <p>O prazo para confirmar terminou na quinta-feira, 17/12, às 23h59. Se ainda precisar falar sobre a festa, chame a gente no WhatsApp.</p>
+        <p>O prazo para confirmar terminou na segunda-feira, 21/12, às 10h. Se ainda precisar falar sobre a festa, chame a gente no WhatsApp.</p>
       </div>
 
       <!-- Resposta enviada -->
@@ -349,7 +349,7 @@
   var FORM = "https://formspree.io/f/xaeeyrdb";                // plano B
   var TURNSTILE_CHAVE = "0x4AAAAAAF7uZlVNU6NHdDHd";            // chave pública do CAPTCHA
   var ZAP = "5521966474253";                                  // WhatsApp da organização
-  var PRAZO = new Date("2026-12-17T23:59:59-03:00");          // fim das confirmações (Brasília)
+  var PRAZO = new Date("2026-12-21T10:00:00-03:00");          // fim das confirmações (Brasília)
   var FESTA = new Date("2026-12-21T12:00:00-03:00");          // início da festa
   var LOCAL = "Casa 387 · Rua Professor Júlio Lohman, 387 — Joá, Rio de Janeiro - RJ";
   /* ===================================================================== */
