@@ -158,6 +158,7 @@
     em.appendChild(h('strong', null, 'E-mails de confirmação: '));
     em.appendChild(document.createTextNode(plural(r.email_falhou || 0, 'com falha', 'com falha') + ' · ' + plural(r.email_pendente || 0, 'não enviado', 'não enviados')));
     $('#in-reenviar-falhas').disabled = !(r.email_falhou || r.email_pendente);
+    $('#in-lembrete-teste').hidden = $('#in-lembrete-todos').hidden = !(ehFesta() && evento().slug === 'confraternizacao-2026');
 
     // Aviso (não erro) se as fraldas não cobrem os lugares
     var e = evento();
@@ -284,6 +285,34 @@
       else ADM.msg('E-mails: ' + plural(env, 'enviado', 'enviados') + (fal ? ' · ' + plural(fal, 'com falha', 'com falha') : '') + '.', fal ? 'erro' : 'ok');
       return recarregar();
     }).catch(falha).then(function () { AC.ocupado(botao, false); });
+  }
+
+  /* ---------- Lembrete da festa (véspera): Edge Function festa-lembrete ---------- */
+  function lembreteTeste() {
+    var b = $('#in-lembrete-teste');
+    AC.ocupado(b, true, 'Enviando…');
+    ADM.chamar('festa-lembrete', { modo: 'teste' }).then(function (r) {
+      ADM.msg(r && r.enviado ? 'Teste enviado para o seu e-mail. Confira a caixa de entrada (e o spam).' : 'O teste não foi enviado. Tente de novo em instantes.', r && r.enviado ? 'ok' : 'erro');
+    }).catch(falha).then(function () { AC.ocupado(b, false); });
+  }
+  function lembreteTodos() {
+    var b = $('#in-lembrete-todos');
+    AC.ocupado(b, true, 'Conferindo…');
+    ADM.chamar('festa-lembrete', { modo: 'contar' }).then(function (c) {
+      c = c || {};
+      if (!c.pendentes) {
+        ADM.msg(c.total ? 'Todos os ' + plural(c.total, 'confirmado', 'confirmados') + ' já receberam o lembrete.' : 'Ninguém confirmado com e-mail para receber o lembrete.', 'info');
+        return;
+      }
+      if (!ADM.confirmar('Enviar o e-mail de lembrete da festa para ' + plural(c.pendentes, 'pessoa confirmada', 'pessoas confirmadas') + '?' +
+        (c.ja_enviados ? ' (' + plural(c.ja_enviados, 'pessoa já recebeu', 'pessoas já receberam') + ' e não recebe de novo.)' : '') +
+        ' Lista de espera, cancelados e quem não vai ficam de fora.')) return;
+      AC.texto(b, 'Enviando… (pode levar 1 minuto)');
+      return ADM.chamar('festa-lembrete', { modo: 'enviar' }).then(function (r) {
+        r = r || {};
+        ADM.msg('Lembrete: ' + plural(r.enviado || 0, 'e-mail enviado', 'e-mails enviados') + (r.falhou ? ' · ' + plural(r.falhou, 'com falha', 'com falha') + ' (clique de novo para tentar só esses)' : '') + '.', r.falhou ? 'erro' : 'ok');
+      });
+    }).catch(falha).then(function () { AC.ocupado(b, false); AC.texto(b, 'Lembrete da festa: enviar para todos'); });
   }
 
   /* ================= Evento: criar e editar ================= */
@@ -789,6 +818,8 @@
         $('#' + id).addEventListener(id === 'in-busca' ? 'input' : 'change', listar);
       });
       $('#in-copiar').addEventListener('click', copiarPendentes);
+      $('#in-lembrete-teste').addEventListener('click', lembreteTeste);
+      $('#in-lembrete-todos').addEventListener('click', lembreteTodos);
       $('#in-reenviar-falhas').addEventListener('click', function () {
         var e = evento(), r = resumo || {};
         if (!e) return;
