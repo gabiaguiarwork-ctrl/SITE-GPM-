@@ -686,6 +686,19 @@
           i.fralda_entregue_em ? dataHora(i.fralda_entregue_em, true) : '', i.acompanhante && i.acompanhante_fralda_entregue_em ? dataHora(i.acompanhante_fralda_entregue_em, true) : '', ROT_EMAIL[i.email_confirmacao_status] || '', i.envios,
           i.aceite_comunicacoes ? 'Sim' : 'Não', dataHora(i.criado_em, true), i.possivel_repetido ? 'Sim' : '', linkPresenca(i), i.observacoes || '']);
       });
+    } else if (modelo === 'presenca') {
+      // Quem chegou (check-in feito no painel ou no Link da recepção): titular e acompanhante, um por linha.
+      var pres = [];
+      inscricoes.filter(function (i) { return i.status !== 'cancelado'; }).forEach(function (i) {
+        if (i.checkin_em) pres.push({ nome: i.nome, tipo: 'Convidado', zap: telefone(i.whatsapp), email: i.email || '', em: i.checkin_em });
+        if (i.acompanhante && i.acompanhante_nome && i.acompanhante_checkin_em) {
+          pres.push({ nome: i.acompanhante_nome, tipo: 'Acompanhante de ' + i.nome, zap: i.acompanhante_whatsapp ? telefone(i.acompanhante_whatsapp) : '', email: '', em: i.acompanhante_checkin_em });
+        }
+      });
+      if (!pres.length) { ADM.msg('Ninguém com check-in neste evento ainda.', 'info'); return; }
+      pres.sort(function (a, b) { return a.nome.localeCompare(b.nome, 'pt-BR'); });
+      linhas = [['Nome', 'Tipo', 'WhatsApp', 'E-mail', 'Chegou em']];
+      pres.forEach(function (p) { linhas.push([p.nome, p.tipo, p.zap, p.email, dataHora(p.em, true)]); });
     } else {
       linhas = [['Nome', 'WhatsApp']];
       inscricoes.filter(function (i) { return i.status !== 'cancelado'; }).forEach(function (i) {
@@ -696,9 +709,14 @@
     AC.ocupado(botao, true, 'Exportando…');
     // Registra na auditoria antes de entregar o arquivo.
     sb().rpc('admin_registrar_exportacao', { evento: e.id, modelo: modelo, linhas: linhas.length - 1 }).then(ok).then(function () {
-      ADM.csv(nomeArquivo(modelo === 'completo' ? 'completo' : 'nome-whatsapp'), linhas);
-      ADM.msg('CSV exportado (' + plural(linhas.length - 1, 'linha', 'linhas') + '). A exportação ficou registrada na auditoria.', 'ok');
-    }).catch(falha).then(function () { AC.ocupado(botao, false); });
+      ADM.csv(nomeArquivo(modelo === 'completo' ? 'completo' : modelo === 'presenca' ? 'presenca' : 'nome-whatsapp'), linhas);
+      ADM.msg(modelo === 'presenca'
+        ? 'Lista de presença exportada (' + plural(linhas.length - 1, 'pessoa presente', 'pessoas presentes') + '). A exportação ficou registrada na auditoria.'
+        : 'CSV exportado (' + plural(linhas.length - 1, 'linha', 'linhas') + '). A exportação ficou registrada na auditoria.', 'ok');
+    }).catch(function (err) {
+      if (modelo === 'presenca' && err && err.code === '22023') { ADM.msg('Falta aplicar a atualização 0020 no Supabase para liberar a lista de presença.', 'erro'); return; }
+      falha(err);
+    }).then(function () { AC.ocupado(botao, false); });
   }
 
   /* ---------- Importar (uso futuro) ---------- */
@@ -828,6 +846,8 @@
       });
       $('#in-csv-completo').addEventListener('click', function () { exportar('completo', $('#in-csv-completo')); });
       $('#in-csv-simples').addEventListener('click', function () { exportar('nome_whatsapp', $('#in-csv-simples')); });
+      $('#in-csv-presenca').addEventListener('click', function () { recarregar().then(function () { exportar('presenca', $('#in-csv-presenca')); }); });
+      $('#in-ck-presenca').addEventListener('click', function () { recarregar().then(function () { exportar('presenca', $('#in-ck-presenca')); }); });
       $('#in-abrir-importar').addEventListener('click', function () { $('#form-in-importar').hidden = false; $('#in-im-arquivo').focus(); });
       $('#in-im-arquivo').addEventListener('change', lerImportacao);
       $('#form-in-importar').addEventListener('submit', importar);

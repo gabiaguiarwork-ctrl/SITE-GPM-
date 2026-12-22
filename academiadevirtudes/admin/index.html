@@ -24,7 +24,7 @@
 <script src="/academiadevirtudes/admin/relatorios.js?v=3" defer></script>
 <script src="/academiadevirtudes/admin/biblioteca.js?v=5" defer></script>
 <script src="/academiadevirtudes/admin/comentarios.js?v=2" defer></script>
-<script src="/academiadevirtudes/admin/inscricoes.js?v=5" defer></script>
+<script src="/academiadevirtudes/admin/inscricoes.js?v=6" defer></script>
 <script src="/academiadevirtudes/admin/avaliacoes.js?v=1" defer></script>
 <script src="/academiadevirtudes/admin/iniciar.js?v=1" defer></script>
 </head>
@@ -550,6 +550,7 @@
           <button class="ac-btn" type="button" id="in-lembrete-todos" hidden>Lembrete da festa: enviar para todos</button>
           <button class="ac-btn ac-btn--contorno" type="button" id="in-csv-completo">Exportar CSV completo</button>
           <button class="ac-btn ac-btn--contorno" type="button" id="in-csv-simples">Exportar só nome e WhatsApp</button>
+          <button class="ac-btn ac-btn--contorno" type="button" id="in-csv-presenca">Exportar lista de presença</button>
           <button class="ac-btn ac-btn--contorno" type="button" id="in-abrir-importar">Importar CSV</button>
         </div>
 
@@ -616,6 +617,7 @@
       <div class="in-checkin" id="in-modo-checkin" hidden>
         <div class="in-checkin__topo">
           <p class="in-checkin__contagem" id="in-ck-contagem" aria-live="polite"></p>
+          <button class="ac-btn ac-btn--contorno ac-btn--mini" type="button" id="in-ck-presenca">Baixar lista de presença</button>
           <button class="ac-btn ac-btn--contorno ac-btn--mini" type="button" id="in-fechar-checkin">Voltar para a lista</button>
         </div>
         <div class="ac-campo">
